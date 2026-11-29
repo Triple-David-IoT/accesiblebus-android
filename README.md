@@ -275,6 +275,7 @@ The **Preferences** screen provides the following settings:
 - **Voice**: announcement mode (`Auto`, `Always` or `Off`).
 - **Vibration**: enables or disables vibration when a driver decision is received.
 - **High contrast**: enables the high-contrast theme.
+- **Language**: English or Spanish. It applies to the screens and to the announcements, written and spoken, after **Save preferences**.
 - **Test voice**: plays a test voice announcement.
 - **Connection**: connection profile and settings described above.
 
