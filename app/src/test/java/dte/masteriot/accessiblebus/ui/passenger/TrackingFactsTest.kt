@@ -1,5 +1,6 @@
 package dte.masteriot.accessiblebus.ui.passenger
 
+import dte.masteriot.accessiblebus.core.text.en
 import dte.masteriot.accessiblebus.core.net.ApiJson
 import dte.masteriot.accessiblebus.core.net.AssistanceRequest
 import dte.masteriot.accessiblebus.core.net.RequestState
@@ -19,14 +20,14 @@ class TrackingFactsTest {
     private fun AssistanceRequest.to(state: RequestState, version: Int, reason: String? = null, received: Boolean = this.received) =
         copy(state = state, version = version, closeReason = reason, received = received)
 
-    private fun texts(request: AssistanceRequest) = trackingFacts(request).map { it.text }
+    private fun texts(request: AssistanceRequest) = trackingFacts(request).map { it.text.en() }
     private fun done(request: AssistanceRequest) = trackingFacts(request).map { it.done }
 
     @Test
     fun fourSeparateFacts() {
         assertEquals(
             listOf("Request registered", "Received by the bus terminal", "Driver's decision", "Closure"),
-            trackingFacts(pending).map { it.title },
+            trackingFacts(pending).map { it.title.en() },
         )
         assertEquals(listOf(true, false, false, false), done(pending))
     }

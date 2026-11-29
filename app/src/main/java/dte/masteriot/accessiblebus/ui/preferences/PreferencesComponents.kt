@@ -471,7 +471,7 @@ private fun BackPreferencesButton(
         ),
         shape = RoundedCornerShape(24.dp)
     ) {
-        Text("Back")
+        Text(stringResource(R.string.back))
     }
 }
 

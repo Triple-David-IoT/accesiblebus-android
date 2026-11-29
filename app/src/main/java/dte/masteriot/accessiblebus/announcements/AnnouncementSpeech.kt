@@ -58,16 +58,8 @@ class AnnouncementSpeech(context: Context) {
             tts.setSpeechRate(0.85f)
             tts.setPitch(1.0f)
 
-            val languageResult = tts.setLanguage(
-                Locale("en", "US")
-            )
-
-            val languageAvailable =
-                languageResult == TextToSpeech.LANG_AVAILABLE ||
-                        languageResult == TextToSpeech.LANG_COUNTRY_AVAILABLE ||
-                        languageResult == TextToSpeech.LANG_COUNTRY_VAR_AVAILABLE
-
-            initialization.complete(languageAvailable)
+            // The language is set for each message, from the one chosen in Preferences.
+            initialization.complete(true)
         }
 
         tts.setOnUtteranceProgressListener(
@@ -100,7 +92,7 @@ class AnnouncementSpeech(context: Context) {
                 CompletableDeferred<Boolean>
                 >()
 
-    suspend fun speak(message: String): Boolean =
+    suspend fun speak(message: String, locale: Locale = Locale.US): Boolean =
         speechMutex.withLock {
 
             if (closed || message.isBlank()) {
@@ -112,6 +104,12 @@ class AnnouncementSpeech(context: Context) {
             } ?: false
 
             if (!ready || closed) {
+                return@withLock false
+            }
+
+            // English is spoken as en-US, as before; Spanish as the device's Spanish voice.
+            val languageResult = tts.setLanguage(if (locale.language == "en") Locale.US else locale)
+            if (languageResult < TextToSpeech.LANG_AVAILABLE) {
                 return@withLock false
             }
 

@@ -1,5 +1,6 @@
 package dte.masteriot.accessiblebus.hmi
 
+import dte.masteriot.accessiblebus.core.text.en
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -18,14 +19,14 @@ class RampFlowTest {
     fun firstProjectionIsOnlyAReference() {
         val view = RampFlowState().accept(stamp(1, 0)).view(1_000)
         assertFalse(view.confirmed)
-        assertEquals("Ramp: unknown · Confirming the flow…", view.text)
+        assertEquals("Ramp: unknown · Confirming the flow…", view.text.en())
     }
 
     @Test
     fun secondNewerProjectionConfirmsAfterTwoSeconds() {
         val view = RampFlowState().accept(stamp(1, 0)).accept(stamp(2, 5_000)).view(5_000)
         assertTrue(view.confirmed)
-        assertEquals(active, view.text)
+        assertEquals(active, view.text.en())
     }
 
     @Test
@@ -39,14 +40,14 @@ class RampFlowTest {
     fun aNewRunStartsOver() {
         val s = RampFlowState().accept(stamp(1, 0)).accept(stamp(2, 5_000)).accept(stamp(1, 6_000, run = "run-2"))
         assertFalse(s.view(6_000).confirmed)
-        assertEquals("Ramp: unknown · Confirming the flow…", s.view(6_000).text)
+        assertEquals("Ramp: unknown · Confirming the flow…", s.view(6_000).text.en())
     }
 
     @Test
     fun aRepeatedSequenceDoesNotKeepTheFlowAlive() {
         val s = RampFlowState().accept(stamp(1, 0)).accept(stamp(2, 5_000)).accept(stamp(2, 12_000))
         assertTrue(s.view(14_000).confirmed)
-        assertEquals("Ramp: unknown · No flow for 11s", s.view(16_000).text)
+        assertEquals("Ramp: unknown · No flow for 11s", s.view(16_000).text.en())
     }
 
     @Test
@@ -55,7 +56,7 @@ class RampFlowTest {
         assertTrue(s.view(15_000).confirmed)
         val view = s.view(15_001)
         assertFalse(view.confirmed)
-        assertTrue(view.text.startsWith("Ramp: unknown · No flow"))
+        assertTrue(view.text.en().startsWith("Ramp: unknown · No flow"))
     }
 
     @Test
@@ -63,14 +64,14 @@ class RampFlowTest {
         val s = RampFlowState().accept(stamp(1, 0)).accept(stamp(2, 5_000))
             .accept(stamp(3, 10_000, quality = "STALE", position = "UNKNOWN"))
         assertFalse(s.view(10_000).confirmed)
-        assertEquals("Ramp: unknown · Sensor data stale", s.view(10_000).text)
+        assertEquals("Ramp: unknown · Sensor data stale", s.view(10_000).text.en())
     }
 
     @Test
     fun invalidDegradesAtOnce() {
         val s = RampFlowState().accept(stamp(1, 0)).accept(stamp(2, 5_000))
             .accept(stamp(3, 10_000, quality = "INVALID", position = "UNKNOWN"))
-        assertEquals("Ramp: unknown · Contradictory sensors", s.view(10_000).text)
+        assertEquals("Ramp: unknown · Contradictory sensors", s.view(10_000).text.en())
     }
 
     @Test

@@ -1,6 +1,9 @@
 
 package dte.masteriot.accessiblebus.ui.passenger
 
+import dte.masteriot.accessiblebus.core.text.UiText
+import dte.masteriot.accessiblebus.core.text.uiText
+import dte.masteriot.accessiblebus.R
 import dte.masteriot.accessiblebus.core.net.AssistanceRequest
 import dte.masteriot.accessiblebus.core.net.RequestState
 import dte.masteriot.accessiblebus.core.net.Snapshot
@@ -12,7 +15,7 @@ import java.util.TimeZone
 /**
  * One of the four facts of a request. [done] is false while the fact has not happened yet.
  */
-data class Fact(val title: String, val text: String, val done: Boolean)
+data class Fact(val title: UiText, val text: UiText, val done: Boolean)
 
 /**
  * Four separate facts: the request was registered, the bus
@@ -29,68 +32,68 @@ fun trackingFacts(request: AssistanceRequest): List<Fact> {
             ((state == RequestState.EXPIRED || state == RequestState.CANCELLED) && request.version >= 3)
 
     val registered = Fact(
-        "Request registered",
-        "Registered at ${time(request.createdAt)}.",
+        uiText(R.string.fact_registered),
+        uiText(R.string.fact_registered_at_format, time(request.createdAt)),
         done = true
     )
 
     val received = if (request.received) {
         Fact(
-            "Received by the bus terminal",
-            "The terminal has received it. This does not mean that the driver has read it.",
+            uiText(R.string.fact_received),
+            uiText(R.string.fact_received_yes),
             true
         )
     } else {
         Fact(
-            "Received by the bus terminal",
-            "There is no confirmation that the terminal has received it yet.",
+            uiText(R.string.fact_received),
+            uiText(R.string.fact_received_no),
             false
         )
     }
 
     val decision = when {
         state == RequestState.REJECTED ->
-            Fact("Driver's decision", "Your request could not be fulfilled.", true)
+            Fact(uiText(R.string.fact_decision), uiText(R.string.fact_decision_rejected), true)
 
         acceptedBefore ->
-            Fact("Driver's decision", "The driver has confirmed your request.", true)
+            Fact(uiText(R.string.fact_decision), uiText(R.string.fact_decision_accepted), true)
 
         state == RequestState.PENDING ->
-            Fact("Driver's decision", "Waiting for the driver's response.", false)
+            Fact(uiText(R.string.fact_decision), uiText(R.string.fact_decision_waiting), false)
 
         else ->
-            Fact("Driver's decision", "There was no decision from the driver.", false)
+            Fact(uiText(R.string.fact_decision), uiText(R.string.fact_decision_none), false)
     }
 
     val closure = when (state) {
         RequestState.PENDING, RequestState.ACCEPTED ->
-            Fact("Closure", "The request is still open.", false)
+            Fact(uiText(R.string.fact_closure), uiText(R.string.fact_closure_open), false)
 
         RequestState.COMPLETED ->
-            Fact("Closure", "The driver has marked the assistance as completed.", true)
+            Fact(uiText(R.string.fact_closure), uiText(R.string.fact_closure_completed), true)
 
         RequestState.CANCELLED ->
-            Fact("Closure", "You cancelled the request.", true)
+            Fact(uiText(R.string.fact_closure), uiText(R.string.fact_closure_cancelled), true)
 
         RequestState.REJECTED ->
             Fact(
-                "Closure",
-                "Request closed. Reason: ${closeLabel(request.closeReason) ?: "not specified"}.",
+                uiText(R.string.fact_closure),
+                uiText(R.string.fact_closure_reason_format, closeLabel(request.closeReason) ?: uiText(R.string.fact_closure_not_specified)),
                 true
             )
 
         RequestState.EXPIRED ->
             Fact(
-                "Closure",
+                uiText(R.string.fact_closure),
                 when (request.closeReason) {
                     "STOP_PASSED" ->
-                        "The bus passed the stop without confirmation; the request was closed."
+                        uiText(R.string.fact_closure_stop_passed)
 
                     "TRIP_ENDED" ->
-                        "The demonstration trip has ended; check the status."
+                        uiText(R.string.fact_closure_trip_ended)
 
                     else ->
-                        "Request closed."
+                        uiText(R.string.fact_closure_closed)
                 },
                 true
             )

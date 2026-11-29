@@ -1,6 +1,7 @@
 
 package dte.masteriot.accessiblebus.ui.passenger
 
+import dte.masteriot.accessiblebus.core.text.resolve
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,7 +69,7 @@ fun StopDetailScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                stop?.name ?: "Stop $stopCode",
+                stop?.name ?: stringResource(R.string.stop_format, stopCode),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.semantics {
                     heading()
@@ -112,7 +113,7 @@ fun StopDetailScreen(
             }
 
             Text(
-                statusText(status),
+                statusText(status).resolve(),
                 style = MaterialTheme.typography.bodyLarge
             )
         }

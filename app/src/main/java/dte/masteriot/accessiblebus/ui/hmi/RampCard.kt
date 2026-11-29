@@ -1,5 +1,8 @@
 package dte.masteriot.accessiblebus.ui.hmi
 
+import dte.masteriot.accessiblebus.core.text.resolve
+import androidx.compose.ui.res.stringResource
+import dte.masteriot.accessiblebus.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,15 +42,15 @@ fun RampCard(ramp: RampView, onAction: (RampAction) -> Unit) =
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Ramp", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { heading() })
-                Text(ramp.source, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.ramp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { heading() })
+                Text(ramp.source.resolve(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(
                 modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    ramp.title,
+                    ramp.title.resolve(),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = when (ramp.tone) {
@@ -56,7 +59,7 @@ fun RampCard(ramp: RampView, onAction: (RampAction) -> Unit) =
                         RampTone.NORMAL -> MaterialTheme.colorScheme.onSurface
                     },
                 )
-                Text(ramp.detail, style = MaterialTheme.typography.bodyLarge)
+                Text(ramp.detail.resolve(), style = MaterialTheme.typography.bodyLarge)
             }
             ramp.alarm?.let { alarm ->
                 Surface(
@@ -66,7 +69,7 @@ fun RampCard(ramp: RampView, onAction: (RampAction) -> Unit) =
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        alarm,
+                        alarm.resolve(),
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
@@ -78,12 +81,12 @@ fun RampCard(ramp: RampView, onAction: (RampAction) -> Unit) =
                     onClick = { onAction(RampAction.DEPLOY) },
                     enabled = ramp.canDeploy,
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                ) { Text("Deploy ramp") }
+                ) { Text(stringResource(R.string.deploy_ramp)) }
                 OutlinedButton(
                     onClick = { onAction(RampAction.STOW) },
                     enabled = ramp.canStow,
                     modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                ) { Text("Stow ramp") }
+                ) { Text(stringResource(R.string.stow_ramp)) }
             }
             if (ramp.canStop) {
                 Button(
@@ -93,7 +96,7 @@ fun RampCard(ramp: RampView, onAction: (RampAction) -> Unit) =
                         contentColor = MaterialTheme.colorScheme.onError,
                     ),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) { Text("Stop ramp", fontWeight = FontWeight.Bold) }
+                ) { Text(stringResource(R.string.stop_ramp), fontWeight = FontWeight.Bold) }
             }
         }
     }

@@ -1,5 +1,6 @@
 package dte.masteriot.accessiblebus.ui.passenger
 
+import dte.masteriot.accessiblebus.core.text.resolve
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -108,7 +109,7 @@ fun TrackingScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Settings,
-                    contentDescription = "Open preferences",
+                    contentDescription = stringResource(R.string.open_preferences),
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(32.dp)
                 )
@@ -140,16 +141,17 @@ fun TrackingScreen(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    name ?: "Stop ${request.physicalStopCode}",
+                    name ?: stringResource(R.string.stop_format, request.physicalStopCode),
                     style = MaterialTheme.typography.titleLarge
                 )
 
                 Text(
                     stringResource(
-                        R.string.crtm_code_format,
-                        request.physicalStopCode
-                    ) + " · stop ${request.sequence} of the laboratory trip · " +
-                            stringResource(R.string.boarding_ramp),
+                        R.string.tracking_stop_line_format,
+                        stringResource(R.string.crtm_code_format, request.physicalStopCode),
+                        request.sequence,
+                        stringResource(R.string.boarding_ramp)
+                    ),
                     style = MaterialTheme.typography.bodyLarge,
                 )
 
@@ -323,12 +325,12 @@ private fun FactCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    fact.title,
+                    fact.title.resolve(),
                     style = MaterialTheme.typography.titleMedium
                 )
 
                 Text(
-                    fact.text,
+                    fact.text.resolve(),
                     style = MaterialTheme.typography.bodyLarge
                 )
             }

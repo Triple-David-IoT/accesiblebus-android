@@ -1,5 +1,9 @@
 package dte.masteriot.accessiblebus.announcements
 
+import android.content.res.Configuration
+import dte.masteriot.accessiblebus.R
+import dte.masteriot.accessiblebus.core.config.AppLanguage
+import java.util.Locale
 import android.content.Context
 import android.util.Log
 import android.view.accessibility.AccessibilityManager
@@ -34,6 +38,8 @@ class AnnouncementCoordinator(
 ) : DecisionAnnouncer {
 
     private val accessibility = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+
+    private val appContext = context.applicationContext
 
     private val speech = AnnouncementSpeech(context)
     private val incoming = Channel<DecisionEvent>(Channel.UNLIMITED)
@@ -128,12 +134,14 @@ class AnnouncementCoordinator(
         val preferences =
             configRepository.accessibilityPreferences().first()
 
-        val message = messageFor(decision) ?: return true
+        // Text and voice follow the language chosen in Preferences.
+        val locale = Locale.forLanguageTag(preferences.language.tag)
+        val message = messageFor(decision, preferences.language) ?: return true
 
         if (!availability.value) return false
 
         if (decision.isTest) {
-            speech.speak(message)
+            if (!speech.speak(message, locale)) uiEventsChannel.trySend(AnnouncementUiEvent(message))
             return true
         }
 
@@ -151,7 +159,11 @@ class AnnouncementCoordinator(
 
         if (mode != VoiceMode.ALWAYS) feedback.vibrate(preferences.vibrationEnabled)
         if (voice) {
-            if (!speech.speak(message)) Log.w("Announcements", "Voice announcement could not be completed")
+            if (!speech.speak(message, locale)) {
+                // No voice for this language, or no audio focus: the message is shown instead of lost.
+                Log.w("Announcements", "Voice announcement could not be completed")
+                uiEventsChannel.trySend(AnnouncementUiEvent(message))
+            }
         } else {
             uiEventsChannel.trySend(AnnouncementUiEvent(message))
         }
@@ -159,35 +171,18 @@ class AnnouncementCoordinator(
         return true
     }
 
-    private fun messageFor(decision: DecisionEvent): String? {
-
-        // Message used by the "Test voice" button.
-        if (decision.isTest) {
-            return "Voice announcements are working."
+    private fun messageFor(decision: DecisionEvent, language: AppLanguage): String? {
+        val id = when {
+            // Message used by the "Test voice" button.
+            decision.isTest -> R.string.announce_test
+            decision.state == RequestState.ACCEPTED -> R.string.announce_accepted
+            decision.state == RequestState.REJECTED -> R.string.announce_rejected
+            decision.state == RequestState.EXPIRED && decision.reason == "STOP_PASSED" -> R.string.announce_stop_passed
+            decision.state == RequestState.EXPIRED && decision.reason == "TRIP_ENDED" -> R.string.announce_trip_ended
+            else -> return null
         }
-
-        return when (decision.state) {
-
-            RequestState.ACCEPTED ->
-                "The driver has accepted your request."
-
-            RequestState.REJECTED ->
-                "Your request could not be accepted."
-
-            RequestState.EXPIRED -> when (decision.reason) {
-
-                "STOP_PASSED" ->
-                    "The stop has already passed without confirmation; request closed."
-
-                "TRIP_ENDED" ->
-                    "The trip has already ended."
-
-                else -> null
-            }
-
-            RequestState.COMPLETED -> null
-
-            else -> null
-        }
+        val configuration = Configuration(appContext.resources.configuration)
+        configuration.setLocale(Locale.forLanguageTag(language.tag))
+        return appContext.createConfigurationContext(configuration).getString(id)
     }
 }

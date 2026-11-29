@@ -1,5 +1,8 @@
 package dte.masteriot.accessiblebus.hmi
 
+import dte.masteriot.accessiblebus.core.text.UiText
+import dte.masteriot.accessiblebus.core.text.uiText
+import dte.masteriot.accessiblebus.R
 import dte.masteriot.accessiblebus.core.net.AssistanceRequest
 import dte.masteriot.accessiblebus.core.net.RequestState
 import dte.masteriot.accessiblebus.core.net.Snapshot
@@ -7,11 +10,11 @@ import dte.masteriot.accessiblebus.core.net.TripState
 
 data class HmiUiState(
     val vehicleId: String = "—",
-    val tripLabel: String = "No trip",
+    val tripLabel: UiText = uiText(R.string.no_trip),
     val pending: List<AssistanceRequest> = emptyList(),
     val inProgress: List<AssistanceRequest> = emptyList(),
-    val connectionText: String = "Connection: disconnected (sample data)",
-    val error: String? = null,
+    val connectionText: UiText = uiText(R.string.connection_sample),
+    val error: UiText? = null,
     val tripActive: Boolean = false,
     val canAdvance: Boolean = false
 )
@@ -22,9 +25,9 @@ fun Snapshot.toHmiUiState(): HmiUiState {
     return HmiUiState(
         vehicleId = current?.vehicleId ?: "—",
         tripLabel = when (current?.state) {
-            TripState.ACTIVE -> "Active trip · " + nextStopText(current.lastPassedSequence)
-            TripState.ENDED -> "Trip ended"
-            null -> "No trip"
+            TripState.ACTIVE -> uiText(R.string.trip_active_format, nextStopText(current.lastPassedSequence))
+            TripState.ENDED -> uiText(R.string.trip_ended)
+            null -> uiText(R.string.no_trip)
         },
         pending = ofTrip.filter { it.state == RequestState.PENDING }.sortedBy { it.sequence },
         inProgress = ofTrip.filter { it.state == RequestState.ACCEPTED }.sortedBy { it.sequence },
@@ -34,9 +37,9 @@ fun Snapshot.toHmiUiState(): HmiUiState {
 }
 
 /** Where the bus goes next, so the driver sees each "Stop passed" land: "next stop 459 (2 of 4)". */
-private fun Snapshot.nextStopText(lastPassed: Int): String {
+private fun Snapshot.nextStopText(lastPassed: Int): UiText {
     val visits = stopVisits.filter { it.tripId == trip?.id }.sortedBy { it.sequence }
     val next = visits.firstOrNull { it.sequence > lastPassed }
-    return if (next == null) "all ${visits.size} stops passed"
-    else "next stop ${next.physicalStopCode} (${next.sequence} of ${visits.size})"
+    return if (next == null) uiText(R.string.trip_all_stops_passed_format, visits.size)
+    else uiText(R.string.trip_next_stop_format, next.physicalStopCode, next.sequence, visits.size)
 }

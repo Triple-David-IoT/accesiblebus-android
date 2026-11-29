@@ -1,6 +1,7 @@
 
 package dte.masteriot.accessiblebus.ui.hmi
 
+import dte.masteriot.accessiblebus.core.text.resolve
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,7 +82,7 @@ fun HmiScreen(
                                 .fillMaxWidth()
                                 .heightIn(min = 56.dp)
                         ) {
-                            Text(reasonLabel(reason))
+                            Text(stringResource(reasonLabel(reason)))
                         }
                     }
                 }
@@ -109,9 +110,9 @@ fun HmiScreen(
                         stringResource(R.string.no_open_assistances)
                     } else {
                         stringResource(R.string.assistances_will_close) + "\n" +
-                                open.joinToString("\n") {
-                                    "Stop ${it.physicalStopCode} (${it.state})"
-                                }
+                                open.map {
+                                    stringResource(R.string.end_trip_item_format, it.physicalStopCode, it.state.name)
+                                }.joinToString("\n")
                     }
                 )
             },
@@ -161,7 +162,7 @@ fun HmiScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            "LAB",
+                            stringResource(R.string.lab_badge),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -174,7 +175,7 @@ fun HmiScreen(
                         )
 
                         Text(
-                            ui.tripLabel,
+                            ui.tripLabel.resolve(),
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
@@ -188,7 +189,7 @@ fun HmiScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Settings,
-                            contentDescription = "Open preferences",
+                            contentDescription = stringResource(R.string.open_preferences),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(32.dp)
                         )
@@ -197,7 +198,7 @@ fun HmiScreen(
             }
 
             item {
-                StatusStrip(rampFlow.text)
+                StatusStrip(rampFlow.text.resolve())
             }
 
             item {
@@ -205,7 +206,7 @@ fun HmiScreen(
             }
 
             item {
-                StatusStrip(ui.connectionText)
+                StatusStrip(ui.connectionText.resolve())
             }
 
             item {
@@ -220,7 +221,7 @@ fun HmiScreen(
                                 .weight(1f)
                                 .heightIn(min = 56.dp)
                         ) {
-                            Text("Refresh")
+                            Text(stringResource(R.string.refresh))
                         }
 
                         OutlinedButton(
@@ -230,7 +231,7 @@ fun HmiScreen(
                                 .weight(1f)
                                 .heightIn(min = 56.dp)
                         ) {
-                            Text("Stop passed")
+                            Text(stringResource(R.string.stop_passed))
                         }
 
                         OutlinedButton(
@@ -240,7 +241,7 @@ fun HmiScreen(
                                 .weight(1f)
                                 .heightIn(min = 56.dp)
                         ) {
-                            Text("End trip")
+                            Text(stringResource(R.string.end_trip))
                         }
                     }
                 } else {
@@ -253,7 +254,7 @@ fun HmiScreen(
                                 .fillMaxWidth()
                                 .heightIn(min = 56.dp)
                         ) {
-                            Text("Refresh")
+                            Text(stringResource(R.string.refresh))
                         }
 
                         Row(
@@ -286,7 +287,7 @@ fun HmiScreen(
 
             ui.error?.let { msg ->
                 item {
-                    StatusStrip(msg)
+                    StatusStrip(msg.resolve())
                 }
             }
 
@@ -399,22 +400,20 @@ private fun RequestRow(
                 modifier = Modifier.semantics(mergeDescendants = true) {}
             ) {
                 Text(
-                    "Stop ${r.physicalStopCode} · visit ${r.sequence}",
+                    stringResource(R.string.request_stop_visit_format, r.physicalStopCode, r.sequence),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
-                    if (r.received) {
-                        "Received by terminal"
-                    } else {
-                        "Not yet confirmed by terminal"
-                    },
+                    stringResource(
+                        if (r.received) R.string.received_by_terminal else R.string.not_confirmed_by_terminal
+                    ),
                     style = MaterialTheme.typography.bodyMedium
                 )
 
                 Text(
-                    "Status: ${r.state}",
+                    stringResource(R.string.request_status_format, r.state.name),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -423,9 +422,9 @@ private fun RequestRow(
         }
     }
 
-private fun reasonLabel(reason: RejectReason): String =
+private fun reasonLabel(reason: RejectReason): Int =
     when (reason) {
-        RejectReason.RAMP_UNAVAILABLE -> "Ramp unavailable"
-        RejectReason.UNSAFE_STOP -> "Unsafe stop"
-        RejectReason.OTHER -> "Other"
+        RejectReason.RAMP_UNAVAILABLE -> R.string.reject_reason_ramp_unavailable
+        RejectReason.UNSAFE_STOP -> R.string.reject_reason_unsafe_stop
+        RejectReason.OTHER -> R.string.reject_reason_other
     }
