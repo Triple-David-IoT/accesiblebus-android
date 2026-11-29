@@ -267,14 +267,14 @@ fun TrackingScreen(
                     onClick = viewModel::refresh,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Refresh")
+                    Text(stringResource(R.string.refresh))
                 }
 
                 OutlinedButton(
                     onClick = onBack,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Back")
+                    Text(stringResource(R.string.back))
                 }
             }
         } else {
@@ -282,27 +282,15 @@ fun TrackingScreen(
                 onClick = viewModel::refresh,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Refresh")
+                Text(stringResource(R.string.refresh))
             }
 
             OutlinedButton(
                 onClick = onBack,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Back")
+                Text(stringResource(R.string.back))
             }
-        OutlinedButton(
-            onClick = viewModel::refresh,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(stringResource(R.string.refresh))
-        }
-
-        OutlinedButton(
-            onClick = onBack,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(stringResource(R.string.back))
         }
     }
 }
