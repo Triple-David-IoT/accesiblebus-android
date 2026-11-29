@@ -1,6 +1,9 @@
 
 package dte.masteriot.accessiblebus.ui.passenger
 
+import dte.masteriot.accessiblebus.core.text.UiText
+import dte.masteriot.accessiblebus.core.text.uiText
+import dte.masteriot.accessiblebus.R
 import dte.masteriot.accessiblebus.core.data.Stop
 import dte.masteriot.accessiblebus.core.data.StopsState
 import dte.masteriot.accessiblebus.core.net.AssistanceRequest
@@ -44,12 +47,12 @@ fun visitStatus(snapshot: Snapshot, stopCode: String): VisitStatus {
     }
 }
 
-fun statusText(status: VisitStatus): String = when (status) {
-    VisitStatus.NoVisit -> "There is no active laboratory trip. Press Refresh."
-    is VisitStatus.Ended -> "The demonstration trip has ended."
-    is VisitStatus.Passed -> "The bus has already passed this stop."
-    is VisitStatus.Open -> "You already have a request at this stop: ${stateLabel(status.request.state)}."
-    is VisitStatus.Available -> "You can request assistance at this stop."
+fun statusText(status: VisitStatus): UiText = when (status) {
+    VisitStatus.NoVisit -> uiText(R.string.visit_no_trip)
+    is VisitStatus.Ended -> uiText(R.string.visit_trip_ended)
+    is VisitStatus.Passed -> uiText(R.string.visit_passed)
+    is VisitStatus.Open -> uiText(R.string.visit_open_format, stateLabel(status.request.state))
+    is VisitStatus.Available -> uiText(R.string.visit_available)
 }
 
 /**

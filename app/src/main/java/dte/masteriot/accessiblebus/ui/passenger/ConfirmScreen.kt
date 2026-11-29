@@ -1,6 +1,7 @@
 
 package dte.masteriot.accessiblebus.ui.passenger
 
+import dte.masteriot.accessiblebus.core.text.resolve
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -79,7 +80,7 @@ fun ConfirmScreen(
             )
 
             Text(
-                text = stop?.name ?: "Stop ${visit?.physicalStopCode ?: "unknown"}",
+                text = stop?.name ?: stringResource(R.string.stop_format, visit?.physicalStopCode ?: stringResource(R.string.stop_unknown)),
                 style = MaterialTheme.typography.titleLarge
             )
 
@@ -92,8 +93,11 @@ fun ConfirmScreen(
             )
 
             Text(
-                text = "Line 27, laboratory trip, stop ${visit?.sequence ?: "-"} " +
-                        "of ${snapshot.stopVisits.size}",
+                text = stringResource(
+                    R.string.confirm_trip_line_format,
+                    visit?.sequence?.toString() ?: "-",
+                    snapshot.stopVisits.size
+                ),
                 style = MaterialTheme.typography.bodyLarge
             )
 
@@ -118,7 +122,7 @@ fun ConfirmScreen(
 
             is VisitStatus.Open -> {
                 Text(
-                    statusText(status),
+                    statusText(status).resolve(),
                     style = MaterialTheme.typography.bodyLarge
                 )
 
@@ -133,7 +137,7 @@ fun ConfirmScreen(
             }
 
             else -> Text(
-                statusText(status),
+                statusText(status).resolve(),
                 style = MaterialTheme.typography.bodyLarge
             )
         }

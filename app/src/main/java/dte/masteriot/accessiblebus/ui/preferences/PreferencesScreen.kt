@@ -149,9 +149,11 @@ fun PreferencesScreen(
             )
 
             coroutineScope.launch {
-                repository.saveConfig(updatedConfig)
-
+                // Accessibility first: saving the connection makes the DataStore emit again, and
+                // that would replace the choices on screen (language included) before they are saved.
                 preferencesViewModel.saveAccessibilityPreferences()
+
+                repository.saveConfig(updatedConfig)
 
                 repository.saveActiveProfile(selectedProfile)
 

@@ -1,6 +1,8 @@
 
 package dte.masteriot.accessiblebus.ui.passenger
 
+import dte.masteriot.accessiblebus.R
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -63,16 +65,15 @@ fun StopsMap(
         }
     }
 
+    val mapDescription = stringResource(R.string.map_content_description_format, stops.size)
+
     AndroidView(
         factory = { map },
         // MapView can draw outside its own bounds; keep it inside its screen area.
         modifier = modifier
             .clipToBounds()
             .semantics {
-                contentDescription =
-                    "Visual map with ${stops.size} stops. " +
-                            "To browse and select stops using accessibility features, " +
-                            "switch to list mode."
+                contentDescription = mapDescription
             },
         update = { view ->
             showStops(view, stops, onStop)

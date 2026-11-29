@@ -1,5 +1,8 @@
 package dte.masteriot.accessiblebus.hmi
 
+import dte.masteriot.accessiblebus.core.text.UiText
+import dte.masteriot.accessiblebus.core.text.uiText
+import dte.masteriot.accessiblebus.R
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -21,7 +24,7 @@ data class RampProjection(val runId: String, val sequence: Long, val position: S
 data class RampStamp(val projection: RampProjection, val receivedAtMs: Long)
 
 /** What the HMI shows. [confirmed] is true only when the flow is alive and VALID. */
-data class RampFlowView(val text: String, val confirmed: Boolean = false)
+data class RampFlowView(val text: UiText, val confirmed: Boolean = false)
 
 object RampFlow {
     const val STALE_AFTER_MS = 10_000L
@@ -74,24 +77,26 @@ data class RampFlowState(
     }
 
     fun view(nowMs: Long): RampFlowView {
-        val latest = last ?: return RampFlowView("Ramp: unknown · Waiting for the ramp flow")
+        val latest = last ?: return RampFlowView(uiText(R.string.flow_waiting))
         val silentMs = nowMs - latest.receivedAtMs
-        if (silentMs > RampFlow.STALE_AFTER_MS) return RampFlowView("Ramp: unknown · No flow for ${silentMs / 1000}s")
+        if (silentMs > RampFlow.STALE_AFTER_MS) return RampFlowView(uiText(R.string.flow_no_flow_format, (silentMs / 1000).toInt()))
         val p = latest.projection
         return when {
-            p.quality == RampFlow.STALE -> RampFlowView("Ramp: unknown · Sensor data stale")
-            p.quality == RampFlow.INVALID -> RampFlowView("Ramp: unknown · Contradictory sensors")
-            !confirmed -> RampFlowView("Ramp: unknown · Confirming the flow…")
-            else -> RampFlowView("Ramp: ${positionWord(p.position)} · Flow active · Simulated sample", confirmed = true)
+            p.quality == RampFlow.STALE -> RampFlowView(uiText(R.string.flow_stale))
+            p.quality == RampFlow.INVALID -> RampFlowView(uiText(R.string.flow_contradictory))
+            !confirmed -> RampFlowView(uiText(R.string.flow_confirming))
+            else -> RampFlowView(uiText(R.string.flow_active_format, positionWord(p.position)), confirmed = true)
         }
     }
 
-    private fun positionWord(position: String) = when (position) {
-        "STOWED" -> "stowed"
-        "DEPLOYED" -> "deployed"
-        "INTERMEDIATE" -> "intermediate"
-        else -> "unknown"
-    }
+    private fun positionWord(position: String) = uiText(
+        when (position) {
+            "STOWED" -> R.string.ramp_pos_stowed
+            "DEPLOYED" -> R.string.ramp_pos_deployed
+            "INTERMEDIATE" -> R.string.ramp_pos_intermediate
+            else -> R.string.ramp_pos_unknown
+        }
+    )
 }
 
 private fun JsonObject.string(key: String) = this[key]?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }

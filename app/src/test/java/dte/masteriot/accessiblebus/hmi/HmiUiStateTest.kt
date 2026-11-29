@@ -1,5 +1,6 @@
 package dte.masteriot.accessiblebus.hmi
 
+import dte.masteriot.accessiblebus.core.text.en
 import dte.masteriot.accessiblebus.core.net.Snapshot
 import dte.masteriot.accessiblebus.core.net.StopVisit
 import dte.masteriot.accessiblebus.core.net.Trip
@@ -12,7 +13,7 @@ class HmiUiStateTest {
     private val visits = listOf("456", "459", "460", "461").mapIndexed { i, code -> StopVisit("v${i + 1}", "t1", i + 1, code) }
 
     private fun label(passed: Int, state: TripState = TripState.ACTIVE) =
-        Snapshot(Trip("t1", "BUS-DEMO-01", "driver-1", state, passed), visits).toHmiUiState().tripLabel
+        Snapshot(Trip("t1", "BUS-DEMO-01", "driver-1", state, passed), visits).toHmiUiState().tripLabel.en()
 
     @Test
     fun activeTripNamesTheNextStop() {
@@ -28,6 +29,6 @@ class HmiUiStateTest {
     @Test
     fun endedOrMissingTripKeepsItsLabel() {
         assertEquals("Trip ended", label(2, TripState.ENDED))
-        assertEquals("No trip", Snapshot().toHmiUiState().tripLabel)
+        assertEquals("No trip", Snapshot().toHmiUiState().tripLabel.en())
     }
 }

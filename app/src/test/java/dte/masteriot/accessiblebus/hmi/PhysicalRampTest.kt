@@ -1,5 +1,6 @@
 package dte.masteriot.accessiblebus.hmi
 
+import dte.masteriot.accessiblebus.core.text.en
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -37,7 +38,7 @@ class PhysicalRampTest {
     @Test
     fun stowedRampCanOnlyDeploy() {
         val view = PhysicalRamp.describe(RampReading(true, false, "PHYSICAL", 0), null, nowMs = 1_000)
-        assertEquals("Ramp: stowed · physical sensor", view.text)
+        assertEquals("Ramp: stowed · Physical sensor", view.text.en())
         assertTrue(view.canDeploy)
         assertFalse(view.canStow)
         assertFalse(view.canStop)
@@ -49,7 +50,7 @@ class PhysicalRampTest {
             """{"schemaVersion":3,"motion":"DEPLOYING","fault":"NONE","lastResult":"STARTED"}"""
         )
         val view = PhysicalRamp.describe(RampReading(false, false, "PHYSICAL", 0), actuator, nowMs = 1_000)
-        assertEquals("Ramp: deploying… · physical sensor", view.text)
+        assertEquals("Ramp: deploying… · Physical sensor", view.text.en())
         assertFalse(view.canDeploy)
         assertFalse(view.canStow)
         assertTrue(view.canStop)
@@ -60,7 +61,7 @@ class PhysicalRampTest {
         val view = PhysicalRamp.describe(
             RampReading(false, false, "PHYSICAL", 0), RampActuator("FAULT", "TIMEOUT", "STARTED"), nowMs = 1_000,
         )
-        assertEquals("Ramp: intermediate · FAULT TIMEOUT · physical sensor", view.text)
+        assertEquals("Ramp: intermediate · FAULT TIMEOUT · Physical sensor", view.text.en())
         assertTrue(view.canDeploy)
         assertTrue(view.canStow)
     }
@@ -70,31 +71,31 @@ class PhysicalRampTest {
         val both = PhysicalRamp.describe(RampReading(true, true, "PHYSICAL", 0), null, nowMs = 1_000)
         assertFalse(both.canDeploy || both.canStow)
         val stale = PhysicalRamp.describe(RampReading(true, false, "PHYSICAL", 0), null, nowMs = 20_000)
-        assertEquals("Ramp: no recent data (last sample 20s ago)", stale.text)
+        assertEquals("Ramp: no recent data (last sample 20s ago)", stale.text.en())
         assertFalse(stale.canDeploy || stale.canStow || stale.canStop)
     }
 
     @Test
     fun cardFieldsFollowTheState() {
         val stowed = PhysicalRamp.describe(RampReading(true, false, "PHYSICAL", 0), null, nowMs = 1_000)
-        assertEquals("Stowed", stowed.title)
-        assertEquals("Stowed limit ON · Deployed limit OFF", stowed.detail)
-        assertEquals("Physical sensor", stowed.source)
+        assertEquals("Stowed", stowed.title.en())
+        assertEquals("Stowed limit ON · Deployed limit OFF", stowed.detail.en())
+        assertEquals("Physical sensor", stowed.source.en())
         assertNull(stowed.alarm)
         assertEquals(RampTone.NORMAL, stowed.tone)
 
         val moving = PhysicalRamp.describe(
             RampReading(false, false, "PHYSICAL", 0), RampActuator("STOWING", "NONE", "STARTED"), nowMs = 1_000,
         )
-        assertEquals("Stowing…", moving.title)
+        assertEquals("Stowing…", moving.title.en())
         assertEquals(RampTone.MOVING, moving.tone)
         assertNull(moving.alarm)
 
         val stopped = PhysicalRamp.describe(
             RampReading(false, false, "PHYSICAL", 0), RampActuator("IDLE", "NONE", "STOPPED"), nowMs = 1_000,
         )
-        assertEquals("Between limits", stopped.title)
-        assertEquals("Stowed limit OFF · Deployed limit OFF", stopped.detail)
+        assertEquals("Between limits", stopped.title.en())
+        assertEquals("Stowed limit OFF · Deployed limit OFF", stopped.detail.en())
         assertNull(stopped.alarm)
     }
 
@@ -103,26 +104,26 @@ class PhysicalRampTest {
         val fault = PhysicalRamp.describe(
             RampReading(false, false, "PHYSICAL", 0), RampActuator("FAULT", "TIMEOUT", "STARTED"), nowMs = 1_000,
         )
-        assertEquals("Between limits", fault.title)
-        assertEquals("Fault: TIMEOUT. Check the ramp area before retrying.", fault.alarm)
+        assertEquals("Between limits", fault.title.en())
+        assertEquals("Fault: TIMEOUT. Check the ramp area before retrying.", fault.alarm?.en())
         assertEquals(RampTone.ALERT, fault.tone)
 
         val both = PhysicalRamp.describe(RampReading(true, true, "PHYSICAL", 0), null, nowMs = 1_000)
-        assertEquals("Sensor conflict", both.title)
-        assertEquals("Both limit switches ON. Controls locked.", both.alarm)
+        assertEquals("Sensor conflict", both.title.en())
+        assertEquals("Both limit switches ON. Controls locked.", both.alarm?.en())
 
         val stale = PhysicalRamp.describe(RampReading(true, false, "SIMULATED", 0), null, nowMs = 20_000)
-        assertEquals("No live data", stale.title)
-        assertEquals("Last sample 20s ago", stale.detail)
-        assertEquals("Simulated sample", stale.source)
-        assertEquals("No recent data from the ramp node. Controls locked.", stale.alarm)
+        assertEquals("No live data", stale.title.en())
+        assertEquals("Last sample 20s ago", stale.detail.en())
+        assertEquals("Simulated sample", stale.source.en())
+        assertEquals("No recent data from the ramp node. Controls locked.", stale.alarm?.en())
         assertEquals(RampTone.ALERT, stale.tone)
     }
 
     @Test
     fun noSampleYetLocksEverythingWithoutAnAlarm() {
         val none = PhysicalRamp.describe(null, null, nowMs = 1_000)
-        assertEquals("No data", none.title)
+        assertEquals("No data", none.title.en())
         assertNull(none.alarm)
         assertFalse(none.canDeploy || none.canStow || none.canStop)
     }

@@ -1,5 +1,8 @@
 package dte.masteriot.accessiblebus.hmi
 
+import dte.masteriot.accessiblebus.core.text.UiText
+import dte.masteriot.accessiblebus.core.text.uiText
+import dte.masteriot.accessiblebus.R
 import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
@@ -27,13 +30,13 @@ class HmiViewModel(application: Application) : AndroidViewModel(application) {
     private val container = (application as AccessibleBusApplication).container
     private val repository = container.driverRepository
     private val receipts = container.receiptSender
-    private val error = MutableStateFlow<String?>(null)
+    private val error = MutableStateFlow<UiText?>(null)
     private val alerts = NewRequestAlert(application)
 
     val state: StateFlow<HmiUiState> =
         combine(repository.snapshot, repository.live, error) { snapshot, live, error ->
             snapshot.toHmiUiState().copy(
-                connectionText = if (live) "Connection: live" else "Connection: no live notices (use Refresh)",
+                connectionText = uiText(if (live) R.string.connection_live else R.string.connection_not_live),
                 error = error,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HmiUiState())
@@ -52,7 +55,7 @@ class HmiViewModel(application: Application) : AndroidViewModel(application) {
     val ramp: StateFlow<RampView> =
         combine(link.rampReading, link.rampActuator, clock) { reading, actuator, now ->
             PhysicalRamp.describe(reading, actuator, now)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RampView("Ramp: no data"))
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RampView(uiText(R.string.ramp_summary_no_node)))
 
     private sealed interface FlowEvent {
         object Connected : FlowEvent
@@ -76,7 +79,7 @@ class HmiViewModel(application: Application) : AndroidViewModel(application) {
             },
             clock,
         ) { state, now -> state.view(now) }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, RampFlowView("Ramp: unknown · Waiting for the ramp flow"))
+            .stateIn(viewModelScope, SharingStarted.Eagerly, RampFlowView(uiText(R.string.flow_waiting)))
 
     init {
         repository.startEvents()
@@ -107,8 +110,8 @@ class HmiViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             error.value = when (val r = repository.refresh()) {
                 is ApiResult.Success -> null
-                is ApiResult.Conflict<*> -> "Conflict: ${r.message}"
-                is ApiResult.Failure -> "Error: ${r.message}"
+                is ApiResult.Conflict<*> -> uiText(R.string.error_conflict_format, r.message)
+                is ApiResult.Failure -> uiText(R.string.error_format, r.message)
             }
             receipts.check(forgetSent = true)
         }
@@ -119,8 +122,8 @@ class HmiViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             error.value = when (val r = call()) {
                 is ApiResult.Success -> null
-                is ApiResult.Conflict<*> -> "Conflict: ${r.message}"
-                is ApiResult.Failure -> "Error: ${r.message}"
+                is ApiResult.Conflict<*> -> uiText(R.string.error_conflict_format, r.message)
+                is ApiResult.Failure -> uiText(R.string.error_format, r.message)
             }
         }
     }
@@ -134,7 +137,7 @@ class HmiViewModel(application: Application) : AndroidViewModel(application) {
     /** Publishes DEPLOY, STOW or STOP to the physical ramp node of this vehicle. */
     fun ramp(action: RampAction) {
         viewModelScope.launch {
-            if (!link.sendRampCommand(action)) error.value = "Error: ramp command not sent (broker unreachable)"
+            if (!link.sendRampCommand(action)) error.value = uiText(R.string.error_ramp_not_sent)
         }
     }
 

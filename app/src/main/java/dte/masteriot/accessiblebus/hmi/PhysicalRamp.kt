@@ -1,5 +1,8 @@
 package dte.masteriot.accessiblebus.hmi
 
+import dte.masteriot.accessiblebus.core.text.UiText
+import dte.masteriot.accessiblebus.core.text.uiText
+import dte.masteriot.accessiblebus.R
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
@@ -41,11 +44,11 @@ enum class RampTone { NORMAL, MOVING, ALERT }
  * and why the controls are locked, or null when nothing is.
  */
 data class RampView(
-    val text: String,
-    val title: String = "No data",
-    val detail: String = "No sample from the ramp node yet",
-    val source: String = "",
-    val alarm: String? = null,
+    val text: UiText,
+    val title: UiText = uiText(R.string.ramp_no_data),
+    val detail: UiText = uiText(R.string.ramp_no_sample_yet),
+    val source: UiText = UiText.Raw(""),
+    val alarm: UiText? = null,
     val tone: RampTone = RampTone.NORMAL,
     val canDeploy: Boolean = false,
     val canStow: Boolean = false,
@@ -83,53 +86,54 @@ object PhysicalRamp {
         """{"schemaVersion":$SCHEMA_VERSION,"commandId":"$commandId","action":"${action.name}"}"""
 
     fun describe(reading: RampReading?, actuator: RampActuator?, nowMs: Long): RampView {
-        if (reading == null) return RampView("Ramp: no data from the ramp node")
-        val source = if (reading.sourceMode == "PHYSICAL") "Physical sensor" else "Simulated sample"
+        if (reading == null) return RampView(uiText(R.string.ramp_summary_no_node))
+        val source = uiText(if (reading.sourceMode == "PHYSICAL") R.string.ramp_source_physical else R.string.ramp_source_simulated)
         val ageS = (nowMs - reading.receivedAtMs) / 1000
         if (nowMs - reading.receivedAtMs > STALE_AFTER_MS) {
             return RampView(
-                text = "Ramp: no recent data (last sample ${ageS}s ago)",
-                title = "No live data",
-                detail = "Last sample ${ageS}s ago",
+                text = uiText(R.string.ramp_summary_stale_format, ageS.toInt()),
+                title = uiText(R.string.ramp_no_live_data),
+                detail = uiText(R.string.ramp_last_sample_format, ageS.toInt()),
                 source = source,
-                alarm = "No recent data from the ramp node. Controls locked.",
+                alarm = uiText(R.string.ramp_alarm_stale),
                 tone = RampTone.ALERT,
             )
         }
         val motion = actuator?.motion
         val moving = motion == "DEPLOYING" || motion == "STOWING"
         val contradictory = reading.stowed && reading.deployed
-        val position = when {
-            contradictory -> "contradictory sensors"
-            motion == "DEPLOYING" -> "deploying…"
-            motion == "STOWING" -> "stowing…"
-            reading.stowed -> "stowed"
-            reading.deployed -> "deployed"
-            else -> "intermediate"
-        }
+        val position = uiText(
+            when {
+                contradictory -> R.string.ramp_pos_contradictory
+                motion == "DEPLOYING" -> R.string.ramp_pos_deploying
+                motion == "STOWING" -> R.string.ramp_pos_stowing
+                reading.stowed -> R.string.ramp_pos_stowed
+                reading.deployed -> R.string.ramp_pos_deployed
+                else -> R.string.ramp_pos_intermediate
+            }
+        )
         val fault = actuator?.fault?.takeIf { it != "NONE" && actuator.motion == "FAULT" }
-        val text = buildString {
-            append("Ramp: ").append(position)
-            if (fault != null) append(" · FAULT ").append(fault)
-            append(" · ").append(source.lowercase())
-        }
-        val title = when {
-            contradictory -> "Sensor conflict"
-            motion == "DEPLOYING" -> "Deploying…"
-            motion == "STOWING" -> "Stowing…"
-            reading.stowed -> "Stowed"
-            reading.deployed -> "Deployed"
-            else -> "Between limits"
-        }
+        val text = if (fault != null) uiText(R.string.ramp_summary_fault_format, position, fault, source)
+        else uiText(R.string.ramp_summary_format, position, source)
+        val title = uiText(
+            when {
+                contradictory -> R.string.ramp_title_conflict
+                motion == "DEPLOYING" -> R.string.ramp_title_deploying
+                motion == "STOWING" -> R.string.ramp_title_stowing
+                reading.stowed -> R.string.ramp_title_stowed
+                reading.deployed -> R.string.ramp_title_deployed
+                else -> R.string.ramp_title_between
+            }
+        )
         val alarm = when {
-            contradictory -> "Both limit switches ON. Controls locked."
-            fault != null -> "Fault: $fault. Check the ramp area before retrying."
+            contradictory -> uiText(R.string.ramp_alarm_both)
+            fault != null -> uiText(R.string.ramp_alarm_fault_format, fault)
             else -> null
         }
         return RampView(
             text = text,
             title = title,
-            detail = "Stowed limit ${onOff(reading.stowed)} · Deployed limit ${onOff(reading.deployed)}",
+            detail = uiText(R.string.ramp_limits_format, onOff(reading.stowed), onOff(reading.deployed)),
             source = source,
             alarm = alarm,
             tone = when {
@@ -143,7 +147,7 @@ object PhysicalRamp {
         )
     }
 
-    private fun onOff(on: Boolean) = if (on) "ON" else "OFF"
+    private fun onOff(on: Boolean) = uiText(if (on) R.string.limit_on else R.string.limit_off)
 
     private fun parse(json: String): JsonObject? =
         runCatching { Json.parseToJsonElement(json).jsonObject }.getOrNull()
