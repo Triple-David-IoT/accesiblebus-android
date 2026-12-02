@@ -16,13 +16,8 @@
 #include <esp_random.h>
 
 #include "Ramp.h"
+#include "WifiSetup.h"
 #include "config.h"
-#if __has_include("secrets.h")
-#include "secrets.h"
-#else
-#warning "secrets.h not found: using the placeholders of secrets.example.h"
-#include "secrets.example.h"
-#endif
 
 static const char* const STATUS_TOPIC = "devices/" DEVICE_ID "/status";
 static const char* const STATE_TOPIC = "devices/" DEVICE_ID "/ramps/" NODE_ID;
@@ -132,18 +127,18 @@ static void publishState() {
 void setup() {
   Serial.begin(115200);
   pinMode(LED_PIN, OUTPUT);
+  pinMode(BOOT_PIN, INPUT_PULLUP);
   ramp.begin();
   commands = xQueueCreate(8, sizeof(Command));
 
-  WiFi.mode(WIFI_STA);
+  static Broker broker = connectWifi();   // the setup portal, if there is no network
   WiFi.setAutoReconnect(true);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   makeSessionId();   // after the radio starts, so the random numbers use its noise
   snprintf(willPayload, sizeof(willPayload),
            "{\"schemaVersion\":%d,\"deviceId\":\"%s\",\"sessionId\":\"%s\",\"status\":\"offline\"}",
            SCHEMA_VERSION, DEVICE_ID, sessionId);
 
-  mqtt.setServer(MQTT_HOST, MQTT_PORT);
+  mqtt.setServer(broker.host, broker.port);   // keeps the pointer: broker is static
   mqtt.setClientId(DEVICE_ID);
   mqtt.setKeepAlive(MQTT_KEEPALIVE_S);
   mqtt.setCleanSession(true);
@@ -191,8 +186,28 @@ void loop() {
     WiFi.reconnect();
   }
 
+  // BOOT held BOOT_HOLD_MS: LED on, and the setup portal once released (restarting with
+  // BOOT pressed could leave the board in its download mode).
+  static uint32_t bootPressedAt = 0;
+  static bool portalAsked = false;
+  if (digitalRead(BOOT_PIN) == LOW) {
+    if (!bootPressedAt) bootPressedAt = now ? now : 1;
+    if (now - bootPressedAt >= BOOT_HOLD_MS) portalAsked = true;
+  } else {
+    if (portalAsked) restartIntoPortal();
+    bootPressedAt = 0;
+  }
+
+  // Wi-Fi lost for long: restart, which joins it again or opens the setup portal. No
+  // maneuver can be running by then: MANEUVER_TIMEOUT_MS has cut it.
+  static uint32_t wifiLostAt = 0;
+  if (WiFi.isConnected()) wifiLostAt = 0;
+  else if (!wifiLostAt) wifiLostAt = now ? now : 1;
+  else if (now - wifiLostAt >= WIFI_LOST_RESTART_MS) ESP.restart();
+
   // LED: fast blink without Wi-Fi, slow blink without MQTT, steady when connected.
-  const bool led = !WiFi.isConnected() ? (now / 100) % 2 : !mqtt.connected() ? (now / 500) % 2 : true;
+  const bool led = portalAsked ? true
+                 : !WiFi.isConnected() ? (now / 100) % 2 : !mqtt.connected() ? (now / 500) % 2 : true;
   digitalWrite(LED_PIN, led ? HIGH : LOW);
   delay(1);
 }

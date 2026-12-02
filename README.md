@@ -178,7 +178,7 @@ The application's default configuration is intended for a computer sharing a Win
 For this setup:
 
 1. Enable the Windows mobile hotspot.
-2. Connect the phone and, if used, the ESP32 to that network.
+2. Connect the phone and, if used, the ESP32 to that network (see `docs/ramp-board-guide.md`).
 3. Check that the computer has the expected IP address.
 4. Allow the required inbound connections on ports `8000` and `1883` in the Windows firewall.
 5. Check that the phone can reach the computer.
@@ -400,6 +400,7 @@ Docker Compose uses the following volumes:
 - `docs/stop-data.md`: source and selection of the stops.
 - `docs/nodered-flows.pdf`: Node-RED flow documentation.
 - `firmware/README.md`: ESP32 hardware, wiring, build and operation.
+- `docs/ramp-board-guide.md`: quick guide to connect the physical ramp board to a Wi-Fi network and the broker.
 
 The OpenAPI contract can be exported from the running API with:
 
