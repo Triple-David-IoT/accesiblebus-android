@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>AccessBus: components and messages</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5568"/>
+    </marker>
+  </defs>
+  <style>
+    text { fill: #1d2433; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-weight: 600; }
+    .s { font-size: 12px; fill: #4a5568; }
+    .p { font-size: 12px; font-weight: 600; fill: #2b6cb0; }
+    .q { font-size: 12px; font-weight: 600; fill: #2f855a; }
+    .dev { fill: #e8f1fb; stroke: #2b6cb0; stroke-width: 1.5; }
+    .ctr { fill: #eaf7ee; stroke: #2f855a; stroke-width: 1.5; }
+    .rest { stroke: #2b6cb0; stroke-width: 1.8; fill: none; }
+    .mqtt { stroke: #2f855a; stroke-width: 1.8; fill: none; }
+    .sql { stroke: #4a5568; stroke-width: 1.6; fill: none; }
+  </style>
+  <rect width="1000" height="470" fill="#ffffff"/>
+  <text x="20" y="32" class="h">Components and messages</text>
+  <path d="M540,28 L580,28" class="rest"/><text x="588" y="32" class="p">REST over HTTP (:8000)</text>
+  <path d="M760,28 L800,28" class="mqtt"/><text x="808" y="32" class="q">MQTT (:1883)</text>
+
+  <!-- Android application -->
+  <rect x="20" y="62" width="200" height="290" rx="12" class="dev"/>
+  <text x="120" y="92" text-anchor="middle" class="b">Android application</text>
+  <text x="120" y="111" text-anchor="middle" class="s">one APK, two profiles</text>
+  <rect x="40" y="130" width="160" height="70" rx="8" fill="#ffffff" stroke="#2b6cb0"/>
+  <text x="120" y="160" text-anchor="middle" class="b">Passenger</text>
+  <text x="120" y="179" text-anchor="middle" class="s">asks for the ramp</text>
+  <rect x="40" y="220" width="160" height="110" rx="8" fill="#ffffff" stroke="#2b6cb0"/>
+  <text x="120" y="250" text-anchor="middle" class="b">Driver (HMI)</text>
+  <text x="120" y="269" text-anchor="middle" class="s">accepts or rejects,</text>
+  <text x="120" y="287" text-anchor="middle" class="s">moves the ramp,</text>
+  <text x="120" y="305" text-anchor="middle" class="s">reports presence</text>
+
+  <!-- Backend -->
+  <rect x="430" y="70" width="190" height="80" rx="10" class="ctr"/>
+  <text x="525" y="104" text-anchor="middle" class="b">API (FastAPI)</text>
+  <text x="525" y="124" text-anchor="middle" class="s">requests, trip, outbox</text>
+
+  <rect x="740" y="70" width="190" height="80" rx="10" class="ctr"/>
+  <text x="835" y="104" text-anchor="middle" class="b">PostgreSQL</text>
+  <text x="835" y="124" text-anchor="middle" class="s">state and idempotency keys</text>
+
+  <rect x="430" y="270" width="190" height="80" rx="10" class="ctr"/>
+  <text x="525" y="304" text-anchor="middle" class="b">Mosquitto</text>
+  <text x="525" y="324" text-anchor="middle" class="s">MQTT broker</text>
+
+  <rect x="740" y="215" width="190" height="80" rx="10" class="ctr"/>
+  <text x="835" y="249" text-anchor="middle" class="b">Node-RED</text>
+  <text x="835" y="269" text-anchor="middle" class="s">simulated ramps, dashboard</text>
+
+  <rect x="740" y="330" width="190" height="80" rx="10" class="dev"/>
+  <text x="835" y="364" text-anchor="middle" class="b">Ramp board (ESP32)</text>
+  <text x="835" y="384" text-anchor="middle" class="s">optional physical ramp</text>
+
+  <!-- REST -->
+  <path d="M200,150 L428,110" class="rest" marker-end="url(#arr)"/>
+  <text x="300" y="112" class="p">request, /sync</text>
+  <path d="M202,260 L428,130" class="rest" marker-end="url(#arr)"/>
+  <text x="300" y="224" class="p">accept, reject, trip</text>
+  <path d="M760,213 L620,135" class="rest" marker-end="url(#arr)"/>
+  <text x="640" y="200" class="p">reset demo</text>
+
+  <!-- SQL -->
+  <path d="M622,110 L738,110" class="sql" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="680" y="100" text-anchor="middle" class="s">SQL</text>
+
+  <!-- API and broker -->
+  <path d="M500,152 L500,268" class="mqtt" marker-end="url(#arr)"/>
+  <text x="492" y="205" text-anchor="end" class="q">events</text>
+  <text x="492" y="221" text-anchor="end" class="s">(outbox)</text>
+  <path d="M550,268 L550,152" class="mqtt" marker-end="url(#arr)"/>
+  <text x="558" y="213" class="q">receipts</text>
+
+  <!-- MQTT clients -->
+  <path d="M428,305 L222,305" class="mqtt" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="232" y="296" class="q">events, ramp state ←</text>
+  <text x="232" y="328" class="q">→ presence, receipts,</text>
+  <text x="232" y="344" class="q">ramp commands</text>
+  <path d="M622,295 L738,262" class="mqtt" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <path d="M622,325 L738,362" class="mqtt" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="642" y="380" class="q">commands →</text>
+  <text x="642" y="396" class="q">← telemetry</text>
+
+  <text x="20" y="440" class="s">A request: the passenger asks for the ramp (REST) → the API stores it and publishes the event (outbox → MQTT) → the HMI receives it and</text>
+  <text x="20" y="458" class="s">sends a receipt → the driver accepts (REST) → the passenger gets the decision (MQTT) → the driver deploys the ramp: a command to the board or the simulator.</text>
+</svg>

@@ -8,6 +8,8 @@ This is a laboratory prototype developed as part of the Internet of Things Maste
 - The bus, trip and ramps are simulated.
 - Optionally, an ESP32 controls a physical ramp mock-up.
 
+To try it from scratch, in the MDP virtual machine or with our server, follow `TESTING.md`.
+
 ## 1. Architecture and components
 
 The system consists of:
@@ -34,6 +36,7 @@ Further details about the architecture and contracts are available in `contracts
 ├── mosquitto/           Broker configuration
 ├── nodered/             Node-RED image and flows
 ├── scripts/
+│   ├── setup-ubuntu.sh  Installs and starts the laboratory on Ubuntu in one go
 │   ├── up.sh            Starts the laboratory
 │   └── reset.sh         Creates a new demo trip
 ├── docker-compose.yml
@@ -395,6 +398,7 @@ Docker Compose uses the following volumes:
 
 ## 11. Additional documentation
 
+- `TESTING.md`: step-by-step testing guide, from the MDP virtual machine or our server, with the network topology.
 - `api/app/README.md`: API startup, shutdown and background processes.
 - `contracts/openapi.yaml`: REST API contract.
 - `contracts/mqtt.md`: MQTT messaging contract.
