@@ -1,0 +1,17 @@
+# Public deployment: on top of docker-compose.yml, from the repository root,
+#   docker compose -f docker-compose.yml -f deploy/public/compose.public.yml up -d --build
+# See deploy/public/README.md.
+services:
+  mosquitto:
+    ports: !override
+      - "1883:1884"   # the listener with passwords; 1883 of the container stays internal
+    volumes:
+      - ./deploy/public/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./deploy/public/acl:/mosquitto/config/acl:ro
+      - ./deploy/public/passwd:/mosquitto/config/passwd:ro
+
+  nodered:
+    environment:
+      NODE_RED_ADMIN_HASH: ${NODE_RED_ADMIN_HASH:?set it in .env, see deploy/public/README.md}
+    volumes:
+      - ./deploy/public/nodered-settings.js:/data/settings.js:ro

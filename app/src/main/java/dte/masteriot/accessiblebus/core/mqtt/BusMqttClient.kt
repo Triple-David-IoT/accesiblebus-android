@@ -1,6 +1,7 @@
 package dte.masteriot.accessiblebus.core.mqtt
 
 import android.util.Log
+import dte.masteriot.accessiblebus.BuildConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.io.bytestring.ByteString
@@ -12,6 +13,9 @@ class BusMqttClient(
     clientId: String,
     private val scope: CoroutineScope,
     will: WillSpec? = null,
+    // Empty: no credentials, as the laboratory broker expects (a broker without passwords ignores them).
+    username: String = BuildConfig.MQTT_USERNAME,
+    password: String = BuildConfig.MQTT_PASSWORD,
 ) {
     data class WillSpec(val topic: String, val payload: String, val retain: Boolean)
 
@@ -21,6 +25,10 @@ class BusMqttClient(
         autoReconnect = true
         keepAliveSeconds = 15
         cleanStart = true
+        if (username.isNotEmpty()) {
+            this.username = username
+            this.password(password)
+        }
         if (will != null) {
             will {
                 topic = will.topic

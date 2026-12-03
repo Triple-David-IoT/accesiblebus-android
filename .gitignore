@@ -38,3 +38,6 @@ node_modules/
 
 # Physical ramp firmware (PlatformIO): build output stays local
 firmware/.pio/
+
+# Public deployment: the broker passwords are generated on the server
+deploy/public/passwd

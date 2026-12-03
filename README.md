@@ -8,6 +8,8 @@ This is a laboratory prototype developed as part of the Internet of Things Maste
 - The bus, trip and ramps are simulated.
 - Optionally, an ESP32 controls a physical ramp mock-up.
 
+To try it from scratch, in the MDP virtual machine or with our server, follow `TESTING.md`.
+
 ## 1. Architecture and components
 
 The system consists of:
@@ -34,6 +36,7 @@ Further details about the architecture and contracts are available in `contracts
 ├── mosquitto/           Broker configuration
 ├── nodered/             Node-RED image and flows
 ├── scripts/
+│   ├── setup-ubuntu.sh  Installs and starts the laboratory on Ubuntu in one go
 │   ├── up.sh            Starts the laboratory
 │   └── reset.sh         Creates a new demo trip
 ├── docker-compose.yml
@@ -238,6 +241,8 @@ To build the application with sample data included in `assets/samples`, without 
 
 The sample-data mode is not equivalent to a backend connection and cannot be used to validate real MQTT communication.
 
+For a broker that asks for a password (`deploy/public/README.md`), add `-PmqttUsername=app` and `-PmqttPassword=...`, or keep the password in `~/.gradle/gradle.properties`, never in the repository. Without them the application connects without credentials, as the laboratory broker expects; that broker ignores them if they are present.
+
 ## 6. Using the Android application
 
 When the application opens, the **Select your profile** screen is displayed. Choose one of the two profiles.
@@ -393,6 +398,7 @@ Docker Compose uses the following volumes:
 
 ## 11. Additional documentation
 
+- `TESTING.md`: step-by-step testing guide, from the MDP virtual machine or our server, with the network topology.
 - `api/app/README.md`: API startup, shutdown and background processes.
 - `contracts/openapi.yaml`: REST API contract.
 - `contracts/mqtt.md`: MQTT messaging contract.
@@ -401,6 +407,7 @@ Docker Compose uses the following volumes:
 - `docs/nodered-flows.pdf`: Node-RED flow documentation.
 - `firmware/README.md`: ESP32 hardware, wiring, build and operation.
 - `docs/ramp-board-guide.md`: quick guide to connect the physical ramp board to a Wi-Fi network and the broker.
+- `deploy/public/README.md`: the laboratory on a server on the internet, with passwords on the broker and the Node-RED editor.
 
 The OpenAPI contract can be exported from the running API with:
 
@@ -413,7 +420,7 @@ This requires Python 3 with PyYAML. Do not edit `contracts/openapi.yaml` manuall
 ## 12. Known limitations
 
 - The bus, trip and simulated ramps are laboratory data. There is no operational connection to real EMT buses.
-- The MQTT broker allows anonymous access in the laboratory configuration. Do not expose this environment to a public network.
+- The MQTT broker allows anonymous access in the laboratory configuration. Do not expose this environment to a public network; for that, use `deploy/public`, which asks for passwords.
 - The scenario uses one demo vehicle (`BUS-DEMO-01`) and one passenger identity.
 - Passenger decision announcements depend on the application being visible and available; announcements while the screen is off would require a foreground service and push notifications.
 - The ESP32 node is optional and controls a mock-up, not a real vehicle ramp.

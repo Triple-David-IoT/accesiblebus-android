@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" width="1000" height="590" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Local laboratory: network topology</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5568"/>
+    </marker>
+    <marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2b6cb0"/>
+    </marker>
+  </defs>
+  <style>
+    text { fill: #1d2433; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .sub { font-size: 13px; fill: #4a5568; }
+    .b { font-weight: 600; }
+    .s { font-size: 12px; fill: #4a5568; }
+    .m { font-family: Consolas, Menlo, monospace; font-size: 12px; }
+    .dev { fill: #e8f1fb; stroke: #2b6cb0; stroke-width: 1.5; }
+    .area { fill: #f6f7f9; stroke: #a0aec0; stroke-width: 1.5; }
+    .net { fill: #fff7e6; stroke: #c47f00; stroke-width: 1.5; }
+    .vm { fill: #ffffff; stroke: #718096; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .ctr { fill: #eaf7ee; stroke: #2f855a; stroke-width: 1.5; }
+    .ln { stroke: #4a5568; stroke-width: 1.6; fill: none; }
+    .wifi { stroke: #2b6cb0; stroke-width: 1.8; fill: none; stroke-dasharray: 5 4; }
+  </style>
+  <rect width="1000" height="590" fill="#ffffff"/>
+
+  <text x="20" y="32" class="h">Option A: local laboratory in the MDP virtual machine</text>
+  <text x="20" y="54" class="sub">The phones and the ramp board join the Wi-Fi hotspot of the computer; VirtualBox forwards three ports to the virtual machine.</text>
+
+  <!-- Devices -->
+  <rect x="20" y="100" width="190" height="74" rx="10" class="dev"/>
+  <text x="115" y="130" text-anchor="middle" class="b">Android phone</text>
+  <text x="115" y="150" text-anchor="middle" class="s">Passenger profile</text>
+  <rect x="20" y="196" width="190" height="74" rx="10" class="dev"/>
+  <text x="115" y="226" text-anchor="middle" class="b">Android phone</text>
+  <text x="115" y="246" text-anchor="middle" class="s">Driver profile (HMI)</text>
+  <rect x="20" y="292" width="190" height="74" rx="10" class="dev"/>
+  <text x="115" y="322" text-anchor="middle" class="b">Ramp board (ESP32)</text>
+  <text x="115" y="342" text-anchor="middle" class="s">optional</text>
+  <text x="20" y="394" class="s">All of them join the hotspot</text>
+  <text x="20" y="410" class="s">(Wi-Fi 2.4 GHz, WPA2).</text>
+  <text x="20" y="432" class="s">One phone can also switch</text>
+  <text x="20" y="448" class="s">between both profiles.</text>
+
+  <!-- Computer -->
+  <rect x="250" y="76" width="730" height="494" rx="14" class="area"/>
+  <text x="266" y="102" class="b">Your computer: Windows with VirtualBox</text>
+
+  <rect x="280" y="150" width="150" height="130" rx="10" class="net"/>
+  <text x="355" y="186" text-anchor="middle" class="b">Mobile hotspot</text>
+  <text x="355" y="210" text-anchor="middle" class="m">192.168.137.1</text>
+  <text x="355" y="232" text-anchor="middle" class="s">Wi-Fi 2.4 GHz</text>
+  <text x="355" y="250" text-anchor="middle" class="s">(section 3.4)</text>
+
+  <rect x="460" y="150" width="150" height="130" rx="10" class="net"/>
+  <text x="535" y="186" text-anchor="middle" class="b">Windows firewall</text>
+  <text x="535" y="210" text-anchor="middle" class="s">inbound TCP allowed</text>
+  <text x="535" y="232" text-anchor="middle" class="m">8000 · 1880 · 1883</text>
+  <text x="535" y="250" text-anchor="middle" class="s">(section 3.4)</text>
+
+  <rect x="640" y="150" width="170" height="130" rx="10" class="net"/>
+  <text x="725" y="178" text-anchor="middle" class="b">VirtualBox NAT</text>
+  <text x="725" y="196" text-anchor="middle" class="s">port forwarding (3.3)</text>
+  <text x="725" y="220" text-anchor="middle" class="m">host 8000 → VM 8000</text>
+  <text x="725" y="240" text-anchor="middle" class="m">host 1880 → VM 1880</text>
+  <text x="725" y="260" text-anchor="middle" class="m">host 1883 → VM 1883</text>
+
+  <rect x="835" y="150" width="130" height="130" rx="10" class="dev"/>
+  <text x="900" y="186" text-anchor="middle" class="b">Browser</text>
+  <text x="900" y="208" text-anchor="middle" class="s">on the computer</text>
+  <text x="900" y="232" text-anchor="middle" class="m">localhost:1880</text>
+  <text x="900" y="250" text-anchor="middle" class="m">/dashboard</text>
+
+  <path d="M210,137 L278,188" class="wifi" marker-end="url(#arrb)"/>
+  <path d="M210,233 L278,215" class="wifi" marker-end="url(#arrb)"/>
+  <path d="M210,329 L278,244" class="wifi" marker-end="url(#arrb)"/>
+  <path d="M430,215 L458,215" class="ln" marker-end="url(#arr)"/>
+  <path d="M610,215 L638,215" class="ln" marker-end="url(#arr)"/>
+  <path d="M835,215 L812,215" class="ln" marker-end="url(#arr)"/>
+
+  <!-- Virtual machine -->
+  <rect x="280" y="310" width="685" height="240" rx="12" class="vm"/>
+  <path d="M690,280 L374,343" class="ln" marker-end="url(#arr)"/>
+  <path d="M725,280 L539,343" class="ln" marker-end="url(#arr)"/>
+  <path d="M760,280 L704,343" class="ln" marker-end="url(#arr)"/>
+  <text x="420" y="318" class="m" fill="#4a5568">1883</text>
+  <text x="575" y="318" class="m">1880</text>
+  <text x="702" y="318" class="m">8000</text>
+
+  <rect x="300" y="345" width="145" height="80" rx="9" class="ctr"/>
+  <text x="372" y="372" text-anchor="middle" class="b">Mosquitto</text>
+  <text x="372" y="391" text-anchor="middle" class="s">MQTT broker</text>
+  <text x="372" y="410" text-anchor="middle" class="m">:1883 anonymous</text>
+
+  <rect x="465" y="345" width="145" height="80" rx="9" class="ctr"/>
+  <text x="537" y="372" text-anchor="middle" class="b">Node-RED</text>
+  <text x="537" y="391" text-anchor="middle" class="s">simulators, dashboard</text>
+  <text x="537" y="410" text-anchor="middle" class="m">:1880</text>
+
+  <rect x="630" y="345" width="145" height="80" rx="9" class="ctr"/>
+  <text x="702" y="372" text-anchor="middle" class="b">API (FastAPI)</text>
+  <text x="702" y="391" text-anchor="middle" class="s">REST and outbox</text>
+  <text x="702" y="410" text-anchor="middle" class="m">:8000</text>
+
+  <rect x="795" y="345" width="150" height="80" rx="9" class="ctr"/>
+  <text x="870" y="372" text-anchor="middle" class="b">PostgreSQL</text>
+  <text x="870" y="391" text-anchor="middle" class="s">data</text>
+  <text x="870" y="410" text-anchor="middle" class="m">127.0.0.1:5432</text>
+
+  <path d="M447,385 L463,385" class="ln" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <path d="M777,385 L793,385" class="ln" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <path d="M702,427 L702,446 L372,446 L372,429" class="ln" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="537" y="466" text-anchor="middle" class="s">Compose network: the services reach each other by name (mosquitto:1883, postgres:5432)</text>
+
+  <text x="300" y="508" class="b">MDP virtual machine: Ubuntu 22.04, address 10.0.2.15 inside the VirtualBox NAT</text>
+  <text x="300" y="530" class="s">Docker Compose, installed and started by scripts/setup-ubuntu.sh. The containers start again with the machine.</text>
+</svg>

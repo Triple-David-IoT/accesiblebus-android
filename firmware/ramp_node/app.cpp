@@ -138,7 +138,8 @@ void setup() {
            "{\"schemaVersion\":%d,\"deviceId\":\"%s\",\"sessionId\":\"%s\",\"status\":\"offline\"}",
            SCHEMA_VERSION, DEVICE_ID, sessionId);
 
-  mqtt.setServer(broker.host, broker.port);   // keeps the pointer: broker is static
+  mqtt.setServer(broker.host, broker.port);   // keeps the pointers: broker is static
+  if (*broker.user) mqtt.setCredentials(broker.user, broker.password);
   mqtt.setClientId(DEVICE_ID);
   mqtt.setKeepAlive(MQTT_KEEPALIVE_S);
   mqtt.setCleanSession(true);

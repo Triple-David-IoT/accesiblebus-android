@@ -29,6 +29,13 @@ android {
         buildConfigField("String", "API_TOKEN", "\"demo-pasajero-1\"")
         val mqttBroker = (project.findProperty("mqttBroker") as String?) ?: "tcp://192.168.137.1:1883"
         buildConfigField("String", "MQTT_BROKER", "\"$mqttBroker\"")
+        // Broker that asks for a password (deploy/public): -PmqttUsername=app -PmqttPassword=...
+        // or the same keys in ~/.gradle/gradle.properties, never in the repository. Empty, the
+        // client connects without credentials, as the laboratory broker expects.
+        val mqttUsername = (project.findProperty("mqttUsername") as String?) ?: ""
+        val mqttPassword = (project.findProperty("mqttPassword") as String?) ?: ""
+        buildConfigField("String", "MQTT_USERNAME", "\"$mqttUsername\"")
+        buildConfigField("String", "MQTT_PASSWORD", "\"$mqttPassword\"")
     }
 
     buildTypes {

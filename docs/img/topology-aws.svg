@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Server on AWS: network topology</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5568"/>
+    </marker>
+  </defs>
+  <style>
+    text { fill: #1d2433; font-size: 13px; }
+    .h { font-size: 18px; font-weight: 700; }
+    .sub { font-size: 13px; fill: #4a5568; }
+    .b { font-weight: 600; }
+    .s { font-size: 12px; fill: #4a5568; }
+    .m { font-family: Consolas, Menlo, monospace; font-size: 12px; }
+    .dev { fill: #e8f1fb; stroke: #2b6cb0; stroke-width: 1.5; }
+    .cloud { fill: #f6f7f9; stroke: #a0aec0; stroke-width: 1.5; }
+    .aws { fill: #fff8f0; stroke: #dd6b20; stroke-width: 1.5; }
+    .net { fill: #fff7e6; stroke: #c47f00; stroke-width: 1.5; }
+    .vm { fill: #ffffff; stroke: #718096; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .ctr { fill: #eaf7ee; stroke: #2f855a; stroke-width: 1.5; }
+    .lock { fill: #fdecec; stroke: #c53030; stroke-width: 1.2; }
+    .ln { stroke: #4a5568; stroke-width: 1.6; fill: none; }
+  </style>
+  <rect width="1000" height="560" fill="#ffffff"/>
+
+  <text x="20" y="32" class="h">Option B: our server on AWS</text>
+  <text x="20" y="54" class="sub">Nothing to install: the phones, the ramp board and the browser reach the server from any network with internet access.</text>
+
+  <!-- Clients -->
+  <rect x="20" y="86" width="200" height="78" rx="10" class="dev"/>
+  <text x="120" y="112" text-anchor="middle" class="b">Android phone</text>
+  <text x="120" y="131" text-anchor="middle" class="s">Passenger and driver profiles</text>
+  <text x="120" y="150" text-anchor="middle" class="s">Wi-Fi or mobile data</text>
+
+  <rect x="20" y="190" width="200" height="78" rx="10" class="dev"/>
+  <text x="120" y="216" text-anchor="middle" class="b">Ramp board (ESP32)</text>
+  <text x="120" y="235" text-anchor="middle" class="s">any 2.4 GHz Wi-Fi network</text>
+  <text x="120" y="254" text-anchor="middle" class="s">with internet access</text>
+
+  <rect x="20" y="294" width="200" height="78" rx="10" class="dev"/>
+  <text x="120" y="320" text-anchor="middle" class="b">Browser</text>
+  <text x="120" y="339" text-anchor="middle" class="s">dashboard, API</text>
+  <text x="120" y="358" text-anchor="middle" class="s">documentation</text>
+
+  <rect x="20" y="398" width="200" height="78" rx="10" class="dev"/>
+  <text x="120" y="424" text-anchor="middle" class="b">Terminal (optional)</text>
+  <text x="120" y="443" text-anchor="middle" class="m">mosquitto_sub</text>
+  <text x="120" y="462" text-anchor="middle" class="s">watch the MQTT traffic</text>
+
+  <!-- Internet -->
+  <ellipse cx="335" cy="280" rx="72" ry="54" class="cloud"/>
+  <text x="335" y="276" text-anchor="middle" class="b">Internet</text>
+  <text x="335" y="295" text-anchor="middle" class="s">public address</text>
+
+  <path d="M220,125 L272,250" class="ln" marker-end="url(#arr)"/>
+  <path d="M220,229 L265,262" class="ln" marker-end="url(#arr)"/>
+  <path d="M220,333 L266,298" class="ln" marker-end="url(#arr)"/>
+  <path d="M220,437 L276,312" class="ln" marker-end="url(#arr)"/>
+  <path d="M407,280 L478,280" class="ln" marker-end="url(#arr)"/>
+
+  <!-- AWS -->
+  <rect x="440" y="76" width="540" height="470" rx="14" class="aws"/>
+  <text x="458" y="102" class="b">AWS, region eu-north-1 (Stockholm)</text>
+
+  <rect x="480" y="120" width="40" height="400" rx="8" class="net"/>
+  <text x="500" y="320" text-anchor="middle" class="b" transform="rotate(-90 500 320)">Security group: only TCP 8000, 1883 and 1880</text>
+
+  <rect x="540" y="120" width="420" height="400" rx="12" class="vm"/>
+  <text x="556" y="146" class="b">EC2 virtual machine: Ubuntu 24.04, fixed public address</text>
+  <text x="556" y="165" class="s">Same Docker Compose services, plus deploy/public/compose.public.yml</text>
+
+  <rect x="560" y="185" width="380" height="104" rx="9" class="ctr"/>
+  <text x="576" y="209" class="b">Mosquitto</text>
+  <rect x="576" y="220" width="170" height="56" rx="6" class="lock"/>
+  <text x="661" y="240" text-anchor="middle" class="m">public :1883</text>
+  <text x="661" y="258" text-anchor="middle" class="s">user + password, ACL</text>
+  <rect x="756" y="220" width="170" height="56" rx="6" fill="#ffffff" stroke="#2f855a"/>
+  <text x="841" y="240" text-anchor="middle" class="m">internal :1883</text>
+  <text x="841" y="258" text-anchor="middle" class="s">API and Node-RED only</text>
+
+  <rect x="560" y="305" width="185" height="96" rx="9" class="ctr"/>
+  <text x="652" y="330" text-anchor="middle" class="b">Node-RED :1880</text>
+  <text x="652" y="352" text-anchor="middle" class="s">dashboard: open</text>
+  <rect x="582" y="362" width="140" height="26" rx="6" class="lock"/>
+  <text x="652" y="380" text-anchor="middle" class="s">editor: password</text>
+
+  <rect x="755" y="305" width="185" height="96" rx="9" class="ctr"/>
+  <text x="847" y="330" text-anchor="middle" class="b">API :8000</text>
+  <text x="847" y="352" text-anchor="middle" class="s">demo tokens,</text>
+  <text x="847" y="371" text-anchor="middle" class="s">as in the laboratory</text>
+
+  <rect x="560" y="417" width="380" height="56" rx="9" class="ctr"/>
+  <text x="750" y="441" text-anchor="middle" class="b">PostgreSQL</text>
+  <text x="750" y="460" text-anchor="middle" class="s">not published: only the API reaches it</text>
+
+  <text x="556" y="500" class="s">The containers start again with the server. Data: fictitious demo scenario.</text>
+</svg>
