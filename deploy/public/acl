@@ -1,0 +1,24 @@
+# Topics of each user of the public listener (contracts/mqtt.md). The API and Node-RED use
+# the internal listener, which has no ACL.
+
+# The Android application: passenger and driver HMI share one APK.
+user app
+topic read users/passenger-1/events
+topic read vehicles/BUS-DEMO-01/events
+topic read vehicles/BUS-DEMO-01/ramp/state
+topic read telemetry/vehicles/BUS-DEMO-01/ramp
+topic read devices/ramp-esp32-01/ramps/+
+topic write vehicles/BUS-DEMO-01/presence
+topic write terminals/hmi-demo-01/receipts
+topic write commands/vehicles/BUS-DEMO-01/ramp
+
+# The physical ramp board.
+user ramp
+topic write telemetry/vehicles/BUS-DEMO-01/ramp
+topic write devices/ramp-esp32-01/status
+topic write devices/ramp-esp32-01/ramps/+
+topic read commands/vehicles/BUS-DEMO-01/ramp
+
+# Read-only, to watch the traffic with mosquitto_sub.
+user monitor
+topic read #
