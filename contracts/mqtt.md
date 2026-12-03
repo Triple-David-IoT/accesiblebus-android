@@ -1,6 +1,6 @@
 # MQTT contract
 
-Broker: Mosquitto on the local lab network. Protocol: MQTT 3.1.1, clean session. After a reconnect, clients subscribe again and recover business state with `GET /sync` (`contracts/openapi.yaml`).
+Broker: Mosquitto on the local lab network, anonymous. A public deployment (`deploy/public`) asks the application (user `app`) and the physical ramp node (user `ramp`) for a password and limits each one to its topics; the API and Node-RED keep an internal anonymous listener. Protocol: MQTT 3.1.1, clean session. After a reconnect, clients subscribe again and recover business state with `GET /sync` (`contracts/openapi.yaml`).
 Fixed client IDs: `api-outbox`, `api-receipts`, `app-passenger-1`, `hmi-demo-01`, `nodered`, `ramp-esp32-01` (physical ramp node).
 Demo identities: subject `passenger-1`, vehicle `BUS-DEMO-01`, terminal `hmi-demo-01`.
 Every message carries `"schemaVersion": 3`. Dates are ISO 8601 UTC. One example per message is in `contracts/samples/`.

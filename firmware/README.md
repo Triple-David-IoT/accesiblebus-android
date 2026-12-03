@@ -30,7 +30,9 @@ step-by-step version for testers is in `docs/ramp-board-guide.md`):
    `http://192.168.4.1`.
 3. **Configure WiFi**: pick the network (2.4 GHz, WPA2 with a password; not eduroam), type its
    password and the **MQTT broker**: the IP address of the computer that runs the laboratory,
-   `192.168.137.1` on the Windows mobile hotspot. The port is 1883. **Save**.
+   `192.168.137.1` on the Windows mobile hotspot. The port is 1883. The MQTT user and password
+   are only for a broker that asks for them (`deploy/public`); leave them empty for the
+   laboratory. An empty password keeps the saved one. **Save**.
 4. The board joins the network and connects to the broker: the LED stays on and the laboratory
    panel shows the physical ramp online.
 

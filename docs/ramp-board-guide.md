@@ -33,7 +33,10 @@ connections (accept the firewall prompt, or allow VirtualBox on private networks
     - the network (choose it from the list) and its password;
     - **MQTT broker**: the IP address of the computer that runs the laboratory, `192.168.137.1`
       on the Windows mobile hotspot;
-    - **MQTT port**: `1883`.
+    - **MQTT port**: `1883`;
+    - **MQTT user** and **MQTT password**: only if the broker asks for them (the public server
+      gives them to you); leave them empty for the laboratory. An empty password keeps the
+      saved one.
 5. Tap **Save**. The board leaves `AccessBus-Ramp`, joins the network and connects to the broker.
    When the blue LED stays **steady on**, it is ready.
 
@@ -71,6 +74,6 @@ filled in. Repeat section 2 from step 3.
 | --- | --- |
 | `AccessBus-Ramp` does not appear | Hold BOOT for 3 s and release it. The setup page closes after 3 minutes with nobody joined; the board then retries the saved network and reopens the page if it still fails. |
 | Fast blink after saving | Wrong password, a 5 GHz network or one with a user name. Set the hotspot band to 2.4 GHz and configure it again (section 5). |
-| Slow blink | Check the broker address (the computer's IP on that network), that Mosquitto is running, the port forwarding of the VM and the Windows firewall. |
+| Slow blink | Check the broker address (the computer's IP on that network), the MQTT user and password if the broker asks for them, that Mosquitto is running, the port forwarding of the VM and the Windows firewall. |
 | The ramp does not move | Check the 5 V supply of the servo. A maneuver that does not reach its limit switch in 6 s stops and reports `FAULT`; send **Stow** or **Stop** to clear it. |
 | The network was switched off | Nothing to do: the board reconnects when it is back, or reopens the setup page after 2 minutes without it. |
