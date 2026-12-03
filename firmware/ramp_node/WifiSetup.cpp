@@ -17,6 +17,12 @@ void portalBlink() {
   step = (step + 1) % 20;
 }
 
+// Why the network refused or dropped the board: 15 = wrong Wi-Fi password, 201 = network not
+// found.
+void onDisconnected(arduino_event_id_t, arduino_event_info_t info) {
+  Serial.printf("[wifi] disconnected, reason %u\n", info.wifi_sta_disconnected.reason);
+}
+
 void onPortalOpen(WiFiManager*) {
   Serial.printf("[wifi] setup portal open: join \"%s\" and browse to http://192.168.4.1\n",
                 PORTAL_SSID);
@@ -32,6 +38,10 @@ Broker connectWifi() {
   strlcpy(broker.host, prefs.isKey("host") ? prefs.getString("host").c_str() : MQTT_HOST_DEFAULT,
           sizeof(broker.host));
   broker.port = prefs.isKey("port") ? prefs.getUShort("port") : MQTT_PORT_DEFAULT;
+  strlcpy(broker.user, prefs.isKey("user") ? prefs.getString("user").c_str() : "",
+          sizeof(broker.user));
+  strlcpy(broker.password, prefs.isKey("password") ? prefs.getString("password").c_str() : "",
+          sizeof(broker.password));
   const bool forced = prefs.isKey("portal");
   if (forced) prefs.remove("portal");
 
@@ -40,8 +50,18 @@ Broker connectWifi() {
   WiFiManagerParameter note(
       "<p>MQTT broker: the IP address of the computer that runs the laboratory "
       "(<b>" MQTT_HOST_DEFAULT "</b> on the Windows mobile hotspot).</p>");
-  WiFiManagerParameter hostField("host", "MQTT broker", broker.host, sizeof(broker.host) - 1);
+  // Phone keyboards capitalize the first letter of a text field: not in these.
+  const char* plain = "autocapitalize='none' autocorrect='off' spellcheck='false'";
+  WiFiManagerParameter hostField("host", "MQTT broker", broker.host, sizeof(broker.host) - 1,
+                                 plain);
   WiFiManagerParameter portField("port", "MQTT port", port, 5, "type='number'");
+  WiFiManagerParameter credentialsNote(
+      "<p>MQTT user and password: only for a broker that asks for them; empty for the "
+      "laboratory. Leave the password empty to keep the saved one.</p>");
+  WiFiManagerParameter userField("user", "MQTT user", broker.user, sizeof(broker.user) - 1,
+                                 plain);
+  WiFiManagerParameter passwordField("password", "MQTT password", "",
+                                     sizeof(broker.password) - 1, "type='password'");
 
   WiFiManager wm;
   wm.setDebugOutput(false);
@@ -52,6 +72,9 @@ Broker connectWifi() {
   wm.addParameter(&note);
   wm.addParameter(&hostField);
   wm.addParameter(&portField);
+  wm.addParameter(&credentialsNote);
+  wm.addParameter(&userField);
+  wm.addParameter(&passwordField);
   // Several attempts: after a quick restart, a router with management frame protection
   // refuses the first one while it still holds the old association.
   wm.setConnectTimeout(WIFI_CONNECT_TIMEOUT_S);
@@ -60,6 +83,8 @@ Broker connectWifi() {
   wm.setAPCallback(onPortalOpen);
 
   WiFi.mode(WIFI_STA);
+  WiFi.onEvent(onDisconnected, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+  Serial.printf("[wifi] saved network \"%s\"\n", wm.getWiFiSSID(true).c_str());
   const bool ok = forced ? wm.startConfigPortal(PORTAL_SSID) : wm.autoConnect(PORTAL_SSID);
   blinker.detach();
   if (!ok) {
@@ -79,10 +104,24 @@ Broker connectWifi() {
     broker.port = newPort;
     prefs.putUShort("port", broker.port);
   }
+  // An empty user clears the credentials; an empty password keeps the saved one, so the
+  // page never has to show it.
+  if (strcmp(userField.getValue(), broker.user)) {
+    strlcpy(broker.user, userField.getValue(), sizeof(broker.user));
+    prefs.putString("user", broker.user);
+  }
+  if (!*broker.user) {
+    broker.password[0] = 0;
+    if (prefs.isKey("password")) prefs.remove("password");
+  } else if (*passwordField.getValue()) {
+    strlcpy(broker.password, passwordField.getValue(), sizeof(broker.password));
+    prefs.putString("password", broker.password);
+  }
   prefs.end();
 
-  Serial.printf("[wifi] connected to \"%s\" as %s; broker %s:%u\n", WiFi.SSID().c_str(),
-                WiFi.localIP().toString().c_str(), broker.host, broker.port);
+  Serial.printf("[wifi] connected to \"%s\" as %s; broker %s:%u, %s\n", WiFi.SSID().c_str(),
+                WiFi.localIP().toString().c_str(), broker.host, broker.port,
+                *broker.user ? broker.user : "no credentials");
   return broker;
 }
 
