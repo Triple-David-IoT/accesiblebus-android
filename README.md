@@ -6,7 +6,7 @@ This is a laboratory prototype developed as part of the Internet of Things Maste
 
 - The four stops are based on open data from the Madrid Regional Transport Consortium (CRTM).
 - The bus, trip and ramps are simulated.
-- Optionally, an ESP32 controls a physical ramp mock-up.
+- The driver's ramp is played by a Node-RED simulator or, optionally, by an ESP32 that controls a physical ramp mock-up; a switch in the dashboard chooses which.
 
 To try it from scratch, in the MDP virtual machine or with our server, follow `TESTING.md`.
 
@@ -17,8 +17,8 @@ The system consists of:
 - **Android application** (Kotlin and Jetpack Compose): a single APK with passenger and driver profiles.
 - **API** (FastAPI and PostgreSQL): manages assistance requests, states, idempotency keys, synchronisation (`/sync`) and an outbox used to publish MQTT events.
 - **Mosquitto**: MQTT broker for events, HMI receipts, presence and ramp telemetry.
-- **Node-RED**: ramp simulators, MQTT integration, operational dashboard and optional physical mock-up panel.
-- **Physical ramp node** (optional ESP32): ramp mock-up with two limit switches.
+- **Node-RED**: ramp simulators, the gateway of the driver's ramp (simulator or physical board), MQTT integration and operational dashboard.
+- **Physical ramp board** (optional ESP32): ramp mock-up with two limit switches, connected to the HMI through the Node-RED gateway.
 
 Further details about the architecture and contracts are available in `contracts/openapi.yaml`, `contracts/mqtt.md` and `docs/nodered-flows.pdf`.
 
@@ -296,10 +296,12 @@ The flows are stored in `nodered/flows.json` and are included in the container i
 The dashboard contains the **Simulators** page and several groups:
 
 - **Operation**: controls for test scenarios (for example, Normal, Duplicate, Out of order and Restart).
-- **Ramps**: status of simulated ramps and the physical ramp test panel, when an ESP32 is used.
+- **Ramps**: status of the simulated ramps, and the driver's ramp: the source switch (**Simulator** or **Physical board**; the other one is cut off), the ramp the HMI sees, the faults of the simulator (jammed ramp, stuck switch, switched off) and a lab test mode to move it while the driver's HMI is offline.
 - **HMI presence**: latest presence state reported by the HMI.
 - **Requests**: request information.
 - **Demo**: **Reset demo (new trip)** button and the result of the last reset.
+
+The source after a restart of Node-RED is `RAMP_SOURCE` (`SIMULATED` by default); for example, `RAMP_SOURCE=PHYSICAL docker compose up -d` starts with the board.
 
 The **Reset demo (new trip)** button asks the API to create a new demo trip. It does not delete persistent data or recreate containers.
 

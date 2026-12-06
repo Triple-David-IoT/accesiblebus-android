@@ -14,7 +14,7 @@ application and the physical ramp board can be used from any network. On top of
 | User | Client | Topics |
 | --- | --- | --- |
 | `app` | Android application (passenger and driver HMI) | Its events, the ramp topics, presence, receipts and ramp commands |
-| `ramp` | Physical ramp board | Its telemetry and status; reads its commands |
+| `ramp` | Physical ramp board | Only its own topics (`boards/ramp-esp32-01/...`): the HMI reaches it only through the Node-RED gateway |
 | `monitor` | `mosquitto_sub`, to watch the traffic | Reads everything, publishes nothing |
 
 ## Set up

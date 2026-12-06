@@ -1,9 +1,11 @@
 # Physical ramp node (ESP32)
 
 An ESP32 drives a rack-and-pinion ramp (a continuous-rotation SG90 servo and two limit switches,
-"stowed" and "deployed"). It publishes the same ramp telemetry as the Node-RED simulator and takes
-the maneuver commands of the driver's HMI or of the laboratory panel's test mode. The MQTT contract is
-in `contracts/mqtt.md` ("Physical ramp node").
+"stowed" and "deployed"). It only talks to the Node-RED gateway, on its own topics
+(`boards/ramp-esp32-01/...`). When the source switch of the dashboard (*Ramps* group) selects
+**Physical board**, the gateway hands it the maneuver commands of the driver's HMI or of the lab test
+mode and forwards its telemetry and state to the HMI; with **Simulator** selected the board is cut off.
+The MQTT contract is in `contracts/mqtt.md` ("Driver's ramp node").
 
 ## Hardware
 
@@ -33,8 +35,9 @@ step-by-step version for testers is in `docs/ramp-board-guide.md`):
    `192.168.137.1` on the Windows mobile hotspot. The port is 1883. The MQTT user and password
    are only for a broker that asks for them (`deploy/public`); leave them empty for the
    laboratory. An empty password keeps the saved one. **Save**.
-4. The board joins the network and connects to the broker: the LED stays on and the laboratory
-   panel shows the physical ramp online.
+4. The board joins the network and connects to the broker: the LED stays on and the dashboard
+   (*Ramps* group) shows the physical board online. Select **Physical board** there to connect it
+   to the driver's HMI.
 
 The values stay in flash, across power cuts and new firmware. To change them, hold **BOOT** for
 3 s until the LED stays on and release it: the board restarts into the portal, with the saved
@@ -81,10 +84,16 @@ calibrate again, change them and flash.
 
 | Topic | Direction | QoS / retain | Content |
 | --- | --- | --- | --- |
-| `telemetry/vehicles/BUS-DEMO-01/ramp` | node → ingest, HMI and laboratory panel | 0 / no | Telemetry sample, every 5 s and on every limit switch change |
-| `commands/vehicles/BUS-DEMO-01/ramp` | HMI or laboratory panel → node | 1 / no | `{"schemaVersion":3,"commandId":"…","action":"DEPLOY"\|"STOW"\|"STOP"}` |
-| `devices/ramp-esp32-01/status` | node → laboratory panel | 1 / yes | `online` on connect and Will `offline`, with the `sessionId` of the boot |
-| `devices/ramp-esp32-01/ramps/ramp-phys-01` | node → HMI and laboratory panel | 0 / no | `position`, `motion`, `fault`, `lastCommandId` and `lastResult` |
+| `boards/ramp-esp32-01/telemetry` | node → gateway | 0 / no | Telemetry sample, every 5 s and on every limit switch change |
+| `boards/ramp-esp32-01/commands` | gateway → node | 1 / no | `{"schemaVersion":3,"commandId":"…","action":"DEPLOY"\|"STOW"\|"STOP"}` |
+| `boards/ramp-esp32-01/status` | node → gateway | 1 / yes | `online` on connect and Will `offline`, with the `sessionId` of the boot |
+| `boards/ramp-esp32-01/ramps/ramp-phys-01` | node → gateway | 0 / no | `position`, `motion`, `fault`, `lastCommandId` and `lastResult` |
+
+With the board selected, the gateway republishes them unchanged on the topics of the HMI
+(`telemetry/vehicles/BUS-DEMO-01/ramp`, `devices/ramp-esp32-01/status` and
+`devices/ramp-esp32-01/ramps/ramp-phys-01`) and hands it the commands of
+`commands/vehicles/BUS-DEMO-01/ramp`. A board flashed before this change still uses those topics
+directly: flash it again.
 
 - `sessionId` is a new UUID on every boot; `sequence` starts at 1 and grows with every sample.
 - A repeated command (same `commandId`, the last eight) is ignored, because QoS 1 may deliver it

@@ -1,6 +1,6 @@
 # MQTT contract
 
-Broker: Mosquitto on the local lab network, anonymous. A public deployment (`deploy/public`) asks the application (user `app`) and the physical ramp node (user `ramp`) for a password and limits each one to its topics; the API and Node-RED keep an internal anonymous listener. Protocol: MQTT 3.1.1, clean session. After a reconnect, clients subscribe again and recover business state with `GET /sync` (`contracts/openapi.yaml`).
+Broker: Mosquitto on the local lab network, anonymous. A public deployment (`deploy/public`) asks the application (user `app`) and the physical ramp board (user `ramp`) for a password and limits each one to its topics; the API and Node-RED keep an internal anonymous listener. Protocol: MQTT 3.1.1, clean session. After a reconnect, clients subscribe again and recover business state with `GET /sync` (`contracts/openapi.yaml`).
 Fixed client IDs: `api-outbox`, `api-receipts`, `app-passenger-1`, `hmi-demo-01`, `nodered`, `ramp-esp32-01` (physical ramp node).
 Demo identities: subject `passenger-1`, vehicle `BUS-DEMO-01`, terminal `hmi-demo-01`.
 Every message carries `"schemaVersion": 3`. Dates are ISO 8601 UTC. One example per message is in `contracts/samples/`.
@@ -9,11 +9,15 @@ Every message carries `"schemaVersion": 3`. Dates are ISO 8601 UTC. One example 
 
 | Topic | Publisher -> consumer | QoS | Retain |
 | --- | --- | --- | --- |
-| `telemetry/vehicles/{vehicleId}/ramp` | Ramp simulator or physical ramp node -> Node-RED ingest; the physical node's also to the HMI and the laboratory panel | 0 | no |
+| `telemetry/vehicles/{vehicleId}/ramp` | Node-RED: the ramp simulators of the ingest, and the driver's ramp node through the gateway -> Node-RED ingest, HMI and dashboard | 0 | no |
 | `vehicles/{vehicleId}/ramp/state` | Node-RED -> HMI and dashboard | 0 | yes |
-| `commands/vehicles/{vehicleId}/ramp` | HMI or laboratory panel -> physical ramp node | 1 | no |
-| `devices/{deviceId}/status` | Physical ramp node -> laboratory panel | 1 | yes |
-| `devices/{deviceId}/ramps/{nodeId}` | Physical ramp node -> HMI and laboratory panel | 0 | no |
+| `commands/vehicles/{vehicleId}/ramp` | HMI or laboratory panel -> Node-RED gateway | 1 | no |
+| `devices/{deviceId}/status` | Node-RED gateway (the selected source) -> dashboard | 1 | yes |
+| `devices/{deviceId}/ramps/{nodeId}` | Node-RED gateway (the selected source) -> HMI and dashboard | 0 | no |
+| `boards/{deviceId}/telemetry` | Physical ramp board -> Node-RED gateway | 0 | no |
+| `boards/{deviceId}/status` | Physical ramp board -> Node-RED gateway | 1 | yes |
+| `boards/{deviceId}/ramps/{nodeId}` | Physical ramp board -> Node-RED gateway | 0 | no |
+| `boards/{deviceId}/commands` | Node-RED gateway -> physical ramp board | 1 | no |
 | `users/{subject}/events` | API outbox -> passenger | 1 | no |
 | `vehicles/{vehicleId}/events` | API outbox -> HMI and dashboard | 1 | no |
 | `terminals/{terminalId}/receipts` | HMI -> API receipts subscriber | 1 | no |
@@ -48,26 +52,33 @@ Sample: `receipt.json`.
 
 ## Ramp telemetry (`telemetry/vehicles/{vehicleId}/ramp`)
 
-`sourceMode`: `SIMULATED` (Node-RED simulator) or `PHYSICAL` (ESP32 with two limit switches). The message is otherwise identical.
+`sourceMode`: `SIMULATED` (a Node-RED simulator) or `PHYSICAL` (the ESP32 board with two limit switches). The message is otherwise identical.
 A sample is published every 5 s and on every change of a limit switch. `sessionId` is a new UUID at every boot of the node and `sequence` starts at 1.
 Sample: `telemetry.json`.
 
-## Physical ramp node
+## Driver's ramp node
 
 An extension of the laboratory: the ramp model is not part of the assistance flow and does not change any request.
 
-An ESP32 drives a rack-and-pinion actuator (continuous-rotation servo) and reads the `stowed` and `deployed` limit switches. One device can host several nodes, one per vehicle. The switches, not the servo, decide where a maneuver stops; the node cuts the servo and reports `FAULT` if a maneuver lasts longer than its timeout or both switches close at once. Nothing moves at boot.
+The driver's HMI moves one ramp node, `ramp-esp32-01` / `ramp-phys-01` of `BUS-DEMO-01`, on the topics `commands/vehicles/{vehicleId}/ramp`, `devices/{deviceId}/status`, `devices/{deviceId}/ramps/{nodeId}` and `telemetry/vehicles/{vehicleId}/ramp`. Two sources can play that node:
+
+- **The ramp simulator** of Node-RED (tab *Driver's ramp: board or simulator*). It behaves as the firmware: a maneuver takes 4 s from one limit switch to the other, and the dashboard can jam the ramp (`FAULT` `TIMEOUT` after 6 s), stick the deployed switch closed (`CONTRADICTION`) and switch the node off and on (`offline`, then a new session). Its telemetry carries `sourceMode` `SIMULATED`.
+- **The physical ramp board.** An ESP32 drives a rack-and-pinion actuator (continuous-rotation servo) and reads the `stowed` and `deployed` limit switches. The switches, not the servo, decide where a maneuver stops; the node cuts the servo and reports `FAULT` if a maneuver lasts longer than its timeout or both switches close at once. Nothing moves at boot. It only uses its own topics, `boards/{deviceId}/...`, with the same messages.
+
+### Source switch (Node-RED gateway)
+
+The gateway of Node-RED connects the HMI topics to one source, chosen in the dashboard (*Ramps* group, **Simulator** or **Physical board**). The other source is cut off: nothing it publishes reaches the HMI and no command reaches it. When the switch changes, the source being cut off receives a `STOP`, the HMI receives the retained status and the last actuator state of the new source, and the simulator publishes a sample at once (the board, within 5 s). The environment variable `RAMP_SOURCE` of Node-RED (`SIMULATED` by default, or `PHYSICAL`) is the source after a restart. In the public deployment the ACL enforces the cut as well: the application can neither read nor write `boards/...`, and the board user only reaches its own topics.
 
 ### Commands (`commands/vehicles/{vehicleId}/ramp`)
 
-`{"schemaVersion":3,"commandId":"<UUID>","action":"DEPLOY" | "STOW" | "STOP"}`, QoS 1, never retained (a retained command would run again on every reconnect).
+`{"schemaVersion":3,"commandId":"<UUID>","action":"DEPLOY" | "STOW" | "STOP"}`, QoS 1, never retained (a retained command would run again on every reconnect). The gateway hands it unchanged to the selected source (`boards/{deviceId}/commands` for the board).
 The node ignores a `commandId` it has already seen, and messages with another `schemaVersion` or without `commandId`. `DEPLOY` on a deployed ramp and `STOW` on a stowed one answer `ALREADY_THERE` without moving.
-Commands come from the driver's HMI (or the operator dashboard), never from the passenger app.
+Commands come from the driver's HMI (or the lab test mode of the dashboard), never from the passenger app.
 Sample: `ramp_command.json`.
 
 ### Node status (`devices/{deviceId}/status`)
 
-Retained `online` after every connection, with the `sessionId` of the current boot and the nodes it hosts; the Will is the retained `offline` of the same session.
+Retained `online` after every connection, with the `sessionId` of the current boot, its `sourceMode` and the nodes it hosts; the Will is the retained `offline` of the same session. The board publishes it on `boards/{deviceId}/status` and the gateway republishes the one of the selected source.
 Samples: `ramp_device_online.json`, `ramp_device_offline.json`.
 
 ### Actuator state (`devices/{deviceId}/ramps/{nodeId}`)
@@ -79,7 +90,7 @@ Sample: `ramp_actuator.json`.
 
 ## Ramp projection (`vehicles/{vehicleId}/ramp/state`)
 
-Published by the Node-RED ingest for the simulated nodes. Telemetry with `sourceMode` `PHYSICAL` from another node of the same vehicle is ignored, so the physical node never changes the projection; it is shown from its own topics.
+Published by the Node-RED ingest for its simulated nodes (`ramp-node-01`, `ramp-node-02`). The telemetry of the driver's ramp node (`ramp-phys-01`, board or simulator) is ignored, so it never changes the projection; the HMI shows it from its own topics.
 Adds `projectionRunId`, `projectionSequence`, `sourceSequence`, `position` and `quality`.
 `position`: `STOWED`, `DEPLOYED`, `INTERMEDIATE` or `UNKNOWN`. `quality`: `VALID`, `INVALID` or `STALE`.
 Sample: `projection.json`.

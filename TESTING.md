@@ -24,8 +24,8 @@ on your own machine.
 | **Android application** | One APK with two profiles. The **passenger** asks for the boarding ramp at a stop; the **driver** (HMI) accepts or rejects the request and moves the ramp. |
 | **API** (FastAPI and PostgreSQL) | Keeps the requests and the demo trip, and publishes every change as an MQTT event. |
 | **Mosquitto** | MQTT broker: events, HMI receipts and presence, ramp commands and telemetry. |
-| **Node-RED** | Simulated ramps and a dashboard to watch the whole system. |
-| **Ramp board** (ESP32, optional) | A ramp mock-up with a servo and two limit switches, driven over MQTT. |
+| **Node-RED** | Simulated ramps, the simulator of the driver's ramp, and a dashboard to watch the whole system. |
+| **Ramp board** (ESP32, optional) | A ramp mock-up with a servo and two limit switches, driven over MQTT. Without it, the simulator of Node-RED plays the driver's ramp. |
 
 ## 2. What you need
 
@@ -176,6 +176,8 @@ Full guide: `docs/ramp-board-guide.md`. In short:
 3. **Configure WiFi** → choose the hotspot of the computer and type its password. **MQTT broker:**
    `192.168.137.1`, **MQTT port:** `1883`, **MQTT user** and **password:** empty.
 4. **Save.** When the blue LED stays **steady on**, the board is connected to the broker.
+5. In the dashboard (*Ramps* group), press **Physical board** under *Source of the driver's ramp*.
+   Until then the board is cut off and the simulator plays the ramp.
 
 To change the network or the broker later, hold the **BOOT** button of the board for 3 seconds
 and release it: the setup page opens again.
@@ -188,7 +190,7 @@ and release it: the setup page opens again.
 | Browser of Windows | `http://localhost:1880/dashboard` | The dashboard, with the *Ramps*, *HMI presence* and *Requests* groups |
 | Browser of the phone | `http://192.168.137.1:8000/health` | `{"status":"ok","schemaVersion":1}` |
 | Application, *Driver* | The HMI header | **Connection: live** |
-| Board | Blue LED | Steady on; *Physical ramp (ESP32)* in the dashboard shows its position |
+| Board | Blue LED | Steady on; *Physical board (ESP32)* in the dashboard shows `online` |
 | Virtual machine | `mosquitto_sub -h localhost -t '#' -v` | The MQTT traffic (Ctrl+C to leave) |
 
 Then follow the demonstration in section 6.
@@ -282,10 +284,13 @@ With the dashboard open in a browser, and two phones (or one, switching profiles
 3. **Driver phone:** the request appears at once, and the passenger's tracking changes to
    *Received by the bus terminal*. Press **Accept**.
 4. **Passenger phone:** *Accepted by the driver*.
-5. **Driver phone, with the ramp board connected:** the ramp card shows *Physical sensor*.
-   **Deploy ramp** moves the mock-up until its limit switch and **Stow ramp** brings it back.
-   Without the board, the card says *Ramp: no data from the ramp node* and the simulated ramps
-   are in the dashboard (*Ramps*).
+5. **Driver phone:** the ramp card shows *Simulated sample*: the simulator of Node-RED plays the
+   ramp. **Deploy ramp** moves it for 4 s until its deployed limit switch, and **Stow ramp** brings
+   it back; the card and *Ramp seen by the HMI* in the dashboard follow the maneuver. To see the
+   faults, press **Jammed ramp** in the dashboard (*Simulator faults*) and deploy again: after 6 s
+   the card reports `TIMEOUT`; **Clear** removes it. With the ramp board connected and **Physical
+   board** selected in the dashboard, the card shows *Physical sensor* and the same buttons move
+   the mock-up.
 6. **Driver phone:** **Complete** closes the assistance, and the passenger sees *Completed*.
 7. **Dashboard:** the *Requests*, *HMI presence* and *Ramps* groups follow every step. **Reset demo
    (new trip)** starts again with a new trip.
@@ -304,5 +309,5 @@ With the dashboard open in a browser, and two phones (or one, switching profiles
 | The application loads no stops | Wrong API URL: it must end in `:8000/`. |
 | Board: fast blink | It cannot join the Wi-Fi: wrong password, or a 5 GHz network. |
 | Board: slow blink | Wi-Fi joined, but no broker: wrong address, port, user or password. |
-| *Ramp: no data from the ramp node* in the HMI | Normal without the board. With it, check its blue LED (steady on) and its broker settings. |
+| *Ramp: no data from the ramp node* in the HMI | With **Simulator** selected in the dashboard, check that Node-RED runs and that the simulator is not switched off (*Simulator faults*). With **Physical board**, check its blue LED (steady on) and its broker settings. |
 | Anything else | `sudo docker compose logs -f` in the virtual machine, or write to us. |
