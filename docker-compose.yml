@@ -16,6 +16,10 @@ services:
     container_name: nodered_service
     ports:
       - "1880:1880"
+    environment:
+      # Who answers as the driver's ramp after a restart: SIMULATED (default) or PHYSICAL.
+      # The dashboard switch changes it while Node-RED runs.
+      RAMP_SOURCE: ${RAMP_SOURCE:-SIMULATED}
     volumes:
       - nodered_data:/data
     depends_on:
