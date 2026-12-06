@@ -2,7 +2,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define DEVICE_ID "ramp-esp32-01"   // MQTT clientId and devices/{DEVICE_ID}/...
+#define DEVICE_ID "ramp-esp32-01"   // MQTT clientId and boards/{DEVICE_ID}/...
 #define NODE_ID "ramp-phys-01"
 #define VEHICLE_ID "BUS-DEMO-01"
 #define SOURCE_MODE "PHYSICAL"      // the Node-RED simulator uses "SIMULATED"

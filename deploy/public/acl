@@ -12,12 +12,13 @@ topic write vehicles/BUS-DEMO-01/presence
 topic write terminals/hmi-demo-01/receipts
 topic write commands/vehicles/BUS-DEMO-01/ramp
 
-# The physical ramp board.
+# The physical ramp board: only its own topics. The Node-RED gateway connects it to the HMI
+# when the source switch selects it; the HMI can neither command it nor read it directly.
 user ramp
-topic write telemetry/vehicles/BUS-DEMO-01/ramp
-topic write devices/ramp-esp32-01/status
-topic write devices/ramp-esp32-01/ramps/+
-topic read commands/vehicles/BUS-DEMO-01/ramp
+topic write boards/ramp-esp32-01/telemetry
+topic write boards/ramp-esp32-01/status
+topic write boards/ramp-esp32-01/ramps/+
+topic read boards/ramp-esp32-01/commands
 
 # Read-only, to watch the traffic with mosquitto_sub.
 user monitor

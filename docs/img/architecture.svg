@@ -51,11 +51,11 @@
 
   <rect x="740" y="215" width="190" height="80" rx="10" class="ctr"/>
   <text x="835" y="249" text-anchor="middle" class="b">Node-RED</text>
-  <text x="835" y="269" text-anchor="middle" class="s">simulated ramps, dashboard</text>
+  <text x="835" y="269" text-anchor="middle" class="s">simulators, ramp gateway</text>
 
   <rect x="740" y="330" width="190" height="80" rx="10" class="dev"/>
   <text x="835" y="364" text-anchor="middle" class="b">Ramp board (ESP32)</text>
-  <text x="835" y="384" text-anchor="middle" class="s">optional physical ramp</text>
+  <text x="835" y="384" text-anchor="middle" class="s">optional, via the gateway</text>
 
   <!-- REST -->
   <path d="M200,150 L428,110" class="rest" marker-end="url(#arr)"/>

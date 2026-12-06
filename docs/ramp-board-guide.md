@@ -53,13 +53,16 @@ The settings are kept in the board's memory: the next time it is powered it conn
 
 ## 4. Check that it works
 
-- **Node-RED dashboard** (`http://<computer>:1880/dashboard`, *Ramps* group): the *Physical ramp
-  (ESP32)* panel shows the ramp position. To move it without the driver's application, tick
-  **Lab test mode** and use **Deploy**, **Stow** and **Stop**.
-- **Driver HMI** (Android application, *Driver* profile): the ramp card shows *Physical sensor*
-  and the **Deploy ramp**, **Stow ramp** and **Stop ramp** buttons move the mock-up.
+- **Node-RED dashboard** (`http://<computer>:1880/dashboard`, *Ramps* group): *Physical board
+  (ESP32)* shows `online` and the age of its last sample. Press **Physical board** under *Source of
+  the driver's ramp*: from then on the HMI and the lab test mode drive the board, and the simulator
+  is cut off. To move it without the driver's application, tick **Lab test mode** and use
+  **Deploy**, **Stow** and **Stop**. **Simulator** cuts the board off again (and stops it).
+- **Driver HMI** (Android application, *Driver* profile): with **Physical board** selected, the
+  ramp card shows *Physical sensor* and the **Deploy ramp**, **Stow ramp** and **Stop ramp**
+  buttons move the mock-up.
 - **From a terminal** where Mosquitto runs:
-  `mosquitto_sub -h localhost -t 'devices/ramp-esp32-01/#' -t 'telemetry/vehicles/BUS-DEMO-01/ramp' -v`
+  `mosquitto_sub -h localhost -t 'boards/ramp-esp32-01/#' -v`
   shows `online` and a telemetry sample every 5 s.
 
 ## 5. Change the network or the broker
