@@ -1,9 +1,10 @@
-// Physical ramp node: one ESP32 and one ramp. It publishes the same ramp telemetry as the
-// Node-RED simulator and takes the maneuver commands of the HMI or the laboratory panel.
-//   telemetry/vehicles/{vehicle}/ramp  QoS 0, every 5 s and on every switch change
-//   commands/vehicles/{vehicle}/ramp   QoS 1  {"schemaVersion":3,"commandId":"…","action":"DEPLOY"|"STOW"|"STOP"}
-//   devices/{device}/status            retained "online"; retained Will "offline"; with the boot sessionId
-//   devices/{device}/ramps/{node}      actuator state and result of the last command
+// Physical ramp node: one ESP32 and one ramp. It only talks to the Node-RED gateway, on its own
+// topics: the gateway forwards it the maneuver commands of the HMI or the laboratory panel, and
+// its publications to the HMI, only while the source switch of the dashboard selects the board.
+//   boards/{device}/telemetry          QoS 0, every 5 s and on every switch change
+//   boards/{device}/commands           QoS 1  {"schemaVersion":3,"commandId":"…","action":"DEPLOY"|"STOW"|"STOP"}
+//   boards/{device}/status             retained "online"; retained Will "offline"; with the boot sessionId
+//   boards/{device}/ramps/{node}       actuator state and result of the last command
 //
 // The MQTT client is asynchronous: connecting or reconnecting never blocks loop(), so the
 // limit switches are watched all the time. Commands arrive in the network task and reach
@@ -19,10 +20,10 @@
 #include "WifiSetup.h"
 #include "config.h"
 
-static const char* const STATUS_TOPIC = "devices/" DEVICE_ID "/status";
-static const char* const STATE_TOPIC = "devices/" DEVICE_ID "/ramps/" NODE_ID;
-static const char* const TELEMETRY_TOPIC = "telemetry/vehicles/" VEHICLE_ID "/ramp";
-static const char* const COMMAND_TOPIC = "commands/vehicles/" VEHICLE_ID "/ramp";
+static const char* const STATUS_TOPIC = "boards/" DEVICE_ID "/status";
+static const char* const STATE_TOPIC = "boards/" DEVICE_ID "/ramps/" NODE_ID;
+static const char* const TELEMETRY_TOPIC = "boards/" DEVICE_ID "/telemetry";
+static const char* const COMMAND_TOPIC = "boards/" DEVICE_ID "/commands";
 
 struct Command {
   Action action;
