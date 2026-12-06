@@ -288,9 +288,10 @@ With the dashboard open in a browser, and two phones (or one, switching profiles
    ramp. **Deploy ramp** moves it for 4 s until its deployed limit switch, and **Stow ramp** brings
    it back; the card and *Ramp seen by the HMI* in the dashboard follow the maneuver. To see the
    faults, press **Jammed ramp** in the dashboard (*Simulator faults*) and deploy again: after 6 s
-   the card reports `TIMEOUT`; **Clear** removes it. With the ramp board connected and **Physical
-   board** selected in the dashboard, the card shows *Physical sensor* and the same buttons move
-   the mock-up.
+   the card reports `TIMEOUT`; **Clear faults** removes it. `docs/ramp-simulator-guide.md` walks
+   through every state of the simulator and what the card shows. With the ramp board connected
+   and **Physical board** selected in the dashboard, the card shows *Physical sensor* and the same
+   buttons move the mock-up.
 6. **Driver phone:** **Complete** closes the assistance, and the passenger sees *Completed*.
 7. **Dashboard:** the *Requests*, *HMI presence* and *Ramps* groups follow every step. **Reset demo
    (new trip)** starts again with a new trip.

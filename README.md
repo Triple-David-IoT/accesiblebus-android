@@ -296,7 +296,7 @@ The flows are stored in `nodered/flows.json` and are included in the container i
 The dashboard contains the **Simulators** page and several groups:
 
 - **Operation**: controls for test scenarios (for example, Normal, Duplicate, Out of order and Restart).
-- **Ramps**: status of the simulated ramps, and the driver's ramp: the source switch (**Simulator** or **Physical board**; the other one is cut off), the ramp the HMI sees, the faults of the simulator (jammed ramp, stuck switch, switched off) and a lab test mode to move it while the driver's HMI is offline.
+- **Ramps**: status of the simulated ramps, and the driver's ramp: the source switch (**Simulator** or **Physical board**; the other one is cut off), the ramp the HMI sees, the faults of the simulator (jammed ramp, stuck switch, switched off) and a lab test mode to move it while the driver's HMI is offline. `docs/ramp-simulator-guide.md` explains how to use it.
 - **HMI presence**: latest presence state reported by the HMI.
 - **Requests**: request information.
 - **Demo**: **Reset demo (new trip)** button and the result of the last reset.
@@ -408,6 +408,7 @@ Docker Compose uses the following volumes:
 - `docs/stop-data.md`: source and selection of the stops.
 - `docs/nodered-flows.pdf`: Node-RED flow documentation.
 - `firmware/README.md`: ESP32 hardware, wiring, build and operation.
+- `docs/ramp-simulator-guide.md`: user guide of the ramp simulator in Node-RED: control panel, what the driver's HMI shows, faults to try and how it works.
 - `docs/ramp-board-guide.md`: quick guide to connect the physical ramp board to a Wi-Fi network and the broker.
 - `deploy/public/README.md`: the laboratory on a server on the internet, with passwords on the broker and the Node-RED editor.
 
