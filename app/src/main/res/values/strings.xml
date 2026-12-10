@@ -15,6 +15,8 @@
     <string name="preferences_broker_host">Broker host</string>
     <string name="preferences_port">Port</string>
     <string name="preferences_invalid_port">Invalid port</string>
+    <string name="preferences_invalid_address">Not a valid address</string>
+    <string name="preferences_api_url_hint">The IP of the server is enough, e.g. 192.168.137.1. An empty broker host uses the same IP.</string>
     <string name="voice_auto_description">AUTO: speaks when the phone is covered (pocket or bag). Otherwise, notifications use text and vibration.</string>
     <string name="voice_always_description">ALWAYS: notifications are always spoken aloud.</string>
     <string name="voice_off_description">OFF: notifications are displayed using text and vibration.</string>

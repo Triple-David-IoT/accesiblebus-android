@@ -15,6 +15,8 @@
     <string name="preferences_broker_host">Host del broker</string>
     <string name="preferences_port">Puerto</string>
     <string name="preferences_invalid_port">Puerto no válido</string>
+    <string name="preferences_invalid_address">Dirección no válida</string>
+    <string name="preferences_api_url_hint">Basta con la IP del servidor, p. ej. 192.168.137.1. Si el host del broker queda vacío, usa la misma IP.</string>
     <string name="voice_auto_description">AUTO: habla cuando el teléfono está cubierto, por ejemplo en un bolsillo o bolso. En otro caso, las notificaciones usan texto y vibración.</string>
     <string name="voice_always_description">SIEMPRE: las notificaciones se anuncian siempre en voz alta.</string>
     <string name="voice_off_description">DESACTIVADA: las notificaciones se muestran mediante texto y vibración.</string>
