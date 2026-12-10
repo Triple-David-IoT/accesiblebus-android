@@ -8,7 +8,7 @@ This is a laboratory prototype developed as part of the Internet of Things Maste
 - The bus, trip and ramps are simulated.
 - The driver's ramp is played by a Node-RED simulator or, optionally, by an ESP32 that controls a physical ramp mock-up; a switch in the dashboard chooses which.
 
-To try it from scratch, in the MDP virtual machine or with our server, follow `TESTING.md`.
+To try it from scratch in the MDP virtual machine, follow `TESTING.md`.
 
 ## 1. Architecture and components
 
@@ -217,13 +217,17 @@ There are two connection profiles:
 
 For the selected profile, you can configure:
 
-- **API URL**: API base address, for example `http://192.168.137.1:8000/`.
-- **Broker host**: broker IP address or hostname.
+- **API URL**: API base address, for example `http://192.168.137.1:8000/`. The IP address alone
+  is enough: without a scheme the application adds `http://`, and without a port, `:8000/`.
+- **Broker host**: broker IP address or hostname, or `host:port`. Empty, it takes the host of the
+  API URL.
 - **Port**: MQTT port, normally `1883`.
+
+A value that is not an address is marked *Not a valid address* and is not saved.
 
 Press **Save** to store the configuration. Connection changes are applied when the application is started again, so close and reopen the application after changing them.
 
-When selecting `Course`, enter the connection details provided for that environment. Empty fields may cause the application to fall back to build-time defaults; do not assume that leaving them empty disables the connection.
+When selecting `Course`, enter the connection details provided for that environment. An empty API URL falls back to the build-time default; do not assume that leaving it empty disables the connection.
 
 ### 5.4 Build parameters
 
@@ -400,7 +404,7 @@ Docker Compose uses the following volumes:
 
 ## 11. Additional documentation
 
-- `TESTING.md`: step-by-step testing guide, from the MDP virtual machine or our server, with the network topology.
+- `TESTING.md`: step-by-step testing guide in the MDP virtual machine, with the network topology.
 - `api/app/README.md`: API startup, shutdown and background processes.
 - `contracts/openapi.yaml`: REST API contract.
 - `contracts/mqtt.md`: MQTT messaging contract.

@@ -1,19 +1,10 @@
 # Testing AccessBus: step-by-step guide
 
 This guide explains how to try AccessBus from scratch, with no software assumed beyond the MDP
-virtual machine. There are two ways to do it, and the same Android application and ramp board
-work with both:
-
-| | **Option A: local laboratory** | **Option B: our server on AWS** |
-| --- | --- | --- |
-| Where the backend runs | In the MDP virtual machine, on your computer | On a server on the internet that we keep running |
-| What you install | One script in the virtual machine (about 10 minutes) | Nothing |
-| Network for the phone and the board | The Windows mobile hotspot of your computer | Any network with internet access |
-| Passwords | None (anonymous broker) | The broker and the Node-RED editor ask for them |
-| Sections | 3 | 4 |
-
-Option B is the quickest way to see everything working. Option A shows the whole system running
-on your own machine.
+virtual machine. The whole backend runs in the virtual machine (one script, about 10 minutes),
+with no passwords, and the Android application connects to it from a phone on the hotspot of the
+computer or from the Android emulator on the same computer. The only thing to configure in the
+application is the IP address of the computer, and only if it is not the default one.
 
 ## 1. What you are going to run
 
@@ -29,14 +20,15 @@ on your own machine.
 
 ## 2. What you need
 
-- **Option A:** a computer with VirtualBox and the MDP virtual machine (Ubuntu 22.04), with
-  internet access. The steps for the network assume Windows; section 3.4 covers other systems.
-- **One or two Android phones** (Android 7.0 or later) with the AccessBus APK we sent you. With one
-  phone you switch between the passenger and driver profiles; with two, each phone keeps one.
+- A computer with VirtualBox and the MDP virtual machine (Ubuntu 22.04), with internet access.
+  The steps for the network assume Windows; section 3.4 covers other systems.
+- The AccessBus APK we sent you, on **an Android phone** (Android 7.0 or later) or on **the Android
+  emulator** of Android Studio on the same computer. With one device you switch between the
+  passenger and driver profiles; with two, each keeps one.
 - **Optional:** the ramp board, its USB cable and the 5 V supply of the servo
   (`docs/ramp-board-guide.md`).
 
-## 3. Option A: local laboratory in the MDP virtual machine
+## 3. The local laboratory in the MDP virtual machine
 
 ### 3.1 Network topology
 
@@ -47,7 +39,8 @@ NAT** network: it can reach the internet, but nothing outside the computer can r
 address (`10.0.2.15`) only exists inside VirtualBox. So:
 
 1. The phones and the ramp board join the **mobile hotspot of the computer**. On that network the
-   computer is always `192.168.137.1`, the address the application and the board use.
+   computer is always `192.168.137.1`, the address the application and the board use by default.
+   The Android emulator needs no hotspot: it sees the computer as `10.0.2.2`.
 2. The **Windows firewall** lets the connections in on ports 8000, 1880 and 1883.
 3. **VirtualBox port forwarding** passes them on to the virtual machine.
 4. **Docker** passes them on to the container that serves each port.
@@ -142,6 +135,9 @@ dashboard.
 3. Join the hotspot with the phone, open its browser and go to `http://192.168.137.1:8000/health`.
    It must show `{"status":"ok","schemaVersion":1}`.
 
+**Only with the Android emulator:** skip this section; the emulator reaches the computer at
+`10.0.2.2` without the hotspot or the firewall rule.
+
 **Without Windows, or without the hotspot:** use any 2.4 GHz Wi-Fi network with a password that
 the computer, the phones and the board can all join, and the IP address of the computer on that
 network instead of `192.168.137.1` in sections 3.5 and 3.6. Networks with a user name, such as
@@ -150,20 +146,23 @@ devices.
 
 ### 3.5 Android application
 
-1. Copy the APK to the phone and open it to install it (allow installing apps from that source if
-   Android asks). Or, with the phone connected over USB: `adb install AccessBus.apk`.
-2. The APK we sent you points to our server (option B). To use the local laboratory, open the
-   application → **Select your profile** → any profile → the gear icon (**Preferences**) →
-   **Connection** → **Course**, and fill in:
-    - **API URL:** `http://192.168.137.1:8000/`
-    - **Broker host:** `192.168.137.1`
-    - **Port:** `1883`
-3. Press **Save preferences**, then **close the application completely and open it again**: the
-   connection is only read at start-up.
+1. **Install the APK.** On a phone, copy it and open it (allow installing apps from that source if
+   Android asks). On the emulator, drag the file onto its window. Or, with `adb`:
+   `adb install AccessBus.apk`.
+2. **Phone on the hotspot of the computer:** nothing to configure. The APK already points to
+   `192.168.137.1` (the **Laboratory** connection).
+3. **Any other address**, such as the Android emulator or another network: open the application →
+   **Select your profile** → any profile → the gear icon (**Preferences**) → **Connection** →
+   **Course**, and type only the IP address of the computer in **API URL**:
+    - `10.0.2.2` on the Android emulator;
+    - the IP address of the computer on another network.
 
-The application keeps the broker password of option B and sends it; the local broker is anonymous
-and ignores it. If you build the APK yourself from the repository (`README.md`, section 5), its
-**Laboratory** profile already points to `192.168.137.1` and you can skip step 2.
+    Leave **Broker host** empty and **Port** at `1883`: the application completes the address
+    (`http://10.0.2.2:8000/`) and uses the same IP for the broker. A full URL, or a broker on
+    another host, also works. Press **Save preferences**, then **close the application completely
+    and open it again**: the connection is only read at start-up.
+
+To go back to the hotspot, choose **Laboratory** in the same place, save and restart.
 
 ### 3.6 Ramp board (optional)
 
@@ -188,12 +187,12 @@ and release it: the setup page opens again.
 | --- | --- | --- |
 | Virtual machine | `cd ~/accesiblebus-android && sudo docker compose ps` | Four services *Up* |
 | Browser of Windows | `http://localhost:1880/dashboard` | The dashboard, with the *Ramps*, *HMI presence* and *Requests* groups |
-| Browser of the phone | `http://192.168.137.1:8000/health` | `{"status":"ok","schemaVersion":1}` |
+| Browser of the phone | `http://192.168.137.1:8000/health` (`http://10.0.2.2:8000/health` on the emulator) | `{"status":"ok","schemaVersion":1}` |
 | Application, *Driver* | The HMI header | **Connection: live** |
 | Board | Blue LED | Steady on; *Physical board (ESP32)* in the dashboard shows `online` |
 | Virtual machine | `mosquitto_sub -h localhost -t '#' -v` | The MQTT traffic (Ctrl+C to leave) |
 
-Then follow the demonstration in section 6.
+Then follow the demonstration in section 4.
 
 ### 3.8 Stop, restart and uninstall
 
@@ -208,74 +207,9 @@ From `~/accesiblebus-android` in the virtual machine:
 | Delete them with all their data | `sudo docker compose down -v` |
 | Get the Mosquitto of the virtual machine back | After stopping the services: `sudo systemctl enable --now mosquitto` |
 
-## 4. Option B: our server on AWS
+## 4. A complete demonstration
 
-### 4.1 Network topology
-
-![Server on AWS: network topology](docs/img/topology-aws.svg)
-
-The same four services run on a virtual machine on AWS, with a fixed public address that we sent
-you; this guide calls it `<server>`. Only ports 8000, 1883 and 1880 are open. Because the server is
-on the internet, two things ask for a password:
-
-- **The MQTT broker.** Each client has its own user and can only publish and read its own topics:
-
-  | User | Client | Password |
-  | --- | --- | --- |
-  | `app` | Android application | Already inside the APK we sent you |
-  | `ramp` | Ramp board | In the sheet we sent you |
-  | `monitor` | `mosquitto_sub`, to watch the traffic (read only) | In the sheet we sent you |
-
-- **The Node-RED editor** (`http://<server>:1880`), user `admin`. The **dashboard**
-  (`http://<server>:1880/dashboard`) is open.
-
-The data is a fictitious demo scenario, the same as in the local laboratory.
-
-### 4.2 Android application
-
-1. Install the APK as in section 3.5, step 1.
-2. Open it and choose a profile. It already connects to the server: the **Laboratory** connection
-   profile holds its address and the `app` user.
-3. If you used option A on that phone before, go to **Preferences** → **Connection** →
-   **Laboratory**, press **Save preferences** and restart the application.
-
-### 4.3 Ramp board (optional)
-
-As in section 3.6, with these changes:
-
-- **Wi-Fi:** any 2.4 GHz network with internet access and a password: your home router, or the
-  hotspot of a phone set to 2.4 GHz.
-- **MQTT broker:** `<server>`, **MQTT port:** `1883`.
-- **MQTT user:** `ramp`, **MQTT password:** the one in the sheet.
-
-If the board was set up for option A, hold **BOOT** for 3 seconds to open its setup page again.
-The page keeps the saved password if you leave that field empty.
-
-### 4.4 Check that everything works
-
-| Where | What | Expected |
-| --- | --- | --- |
-| Any browser | `http://<server>:8000/health` | `{"status":"ok","schemaVersion":1}` |
-| Any browser | `http://<server>:1880/dashboard` | The dashboard |
-| Application, *Driver* | The HMI header | **Connection: live** |
-| Board | Blue LED | Steady on |
-| A terminal with `mosquitto_sub` | `mosquitto_sub -h <server> -u monitor -P '<password>' -t '#' -v` | The MQTT traffic |
-
-## 5. Switching between both options
-
-Only the addresses change; the APK and the firmware of the board are the same.
-
-| | Option A: local | Option B: AWS |
-| --- | --- | --- |
-| Application → Preferences → Connection | **Course**: `http://192.168.137.1:8000/`, `192.168.137.1`, `1883` | **Laboratory** (as delivered) |
-| Board → setup page (hold BOOT 3 s) | Hotspot of the computer, broker `192.168.137.1`, user empty | Any network with internet, broker `<server>`, user `ramp` |
-| Dashboard | `http://localhost:1880/dashboard` | `http://<server>:1880/dashboard` |
-
-After changing the connection of the application, close it and open it again.
-
-## 6. A complete demonstration
-
-With the dashboard open in a browser, and two phones (or one, switching profiles):
+With the dashboard open in a browser, and two devices (or one, switching profiles):
 
 1. **Driver phone:** **Driver**. The HMI of bus `BUS-DEMO-01` opens with **Connection: live**,
    *No pending requests* and the ramp card.
@@ -298,7 +232,7 @@ With the dashboard open in a browser, and two phones (or one, switching profiles
 
 `README.md` (sections 6 and 7) describes every screen and the dashboard.
 
-## 7. Troubleshooting
+## 5. Troubleshooting
 
 | Symptom | What to do |
 | --- | --- |
@@ -307,7 +241,9 @@ With the dashboard open in a browser, and two phones (or one, switching profiles
 | `http://localhost:1880` works in the virtual machine but not in Windows | The port forwarding of section 3.3 is missing. |
 | It works in Windows but not on the phone | The phone is not on the hotspot, or the firewall rule of section 3.4 is missing. Try `http://192.168.137.1:8000/health` on the phone. |
 | The application shows *Connection: no live notices* | Wrong broker address or port, or the application was not restarted after changing the connection. |
-| The application loads no stops | Wrong API URL: it must end in `:8000/`. |
+| The application loads no stops | Wrong API URL. The IP of the computer is enough; after saving, *Preferences* shows the full address (`http://IP:8000/`). |
+| *Not a valid address* under a field | It is not an IP address, a host name or a URL: for example, it has spaces or a port with letters. |
+| Nothing connects on the Android emulator | Use `10.0.2.2`, not `localhost` nor `192.168.137.1`, and check that `http://localhost:1880/dashboard` opens in Windows (section 3.3). |
 | Board: fast blink | It cannot join the Wi-Fi: wrong password, or a 5 GHz network. |
 | Board: slow blink | Wi-Fi joined, but no broker: wrong address, port, user or password. |
 | *Ramp: no data from the ramp node* in the HMI | With **Simulator** selected in the dashboard, check that Node-RED runs and that the simulator is not switched off (*Simulator faults*). With **Physical board**, check its blue LED (steady on) and its broker settings. |

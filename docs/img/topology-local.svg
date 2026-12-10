@@ -25,8 +25,8 @@
   </style>
   <rect width="1000" height="590" fill="#ffffff"/>
 
-  <text x="20" y="32" class="h">Option A: local laboratory in the MDP virtual machine</text>
-  <text x="20" y="54" class="sub">The phones and the ramp board join the Wi-Fi hotspot of the computer; VirtualBox forwards three ports to the virtual machine.</text>
+  <text x="20" y="32" class="h">Local laboratory in the MDP virtual machine</text>
+  <text x="20" y="54" class="sub">The phones and the ramp board join the Wi-Fi hotspot of the computer (the Android emulator needs none); VirtualBox forwards three ports to the virtual machine.</text>
 
   <!-- Devices -->
   <rect x="20" y="100" width="190" height="74" rx="10" class="dev"/>
