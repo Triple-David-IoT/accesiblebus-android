@@ -8,9 +8,9 @@ apart, except for the label *Simulated sample* on its ramp card.
 This guide explains how to use the simulator, what the driver's HMI shows in each case, and how it
 works inside. You only need:
 
-- the dashboard of Node-RED in a browser: `http://<server>:1880/dashboard`
-  (`http://localhost:1880/dashboard` in the local laboratory);
-- the Android application in the **Driver** profile, connected to the same server
+- the dashboard of Node-RED in a browser: `http://localhost:1880/dashboard` in the virtual
+  machine, or in Windows with the port forwarding of `TESTING.md` (section 3.3);
+- the Android application in the **Driver** profile, connected to the same laboratory
   (an Android emulator works as well as a phone).
 
 Contents:
@@ -27,7 +27,7 @@ Contents:
 
 - **Dashboard:** page *Simulators*, group **Ramps**, under the two rows `BUS-DEMO-01` and
   `BUS-DEMO-02`. Everything below *Source of the driver's ramp* belongs to the simulator.
-- **Node-RED editor** (`http://<server>:1880`, password protected on the public server): tab
+- **Node-RED editor** (`http://localhost:1880`; password protected on a public server): tab
   **Driver's ramp: board or simulator**. You do not need the editor to use the simulator.
 
 The simulator starts by itself with Node-RED, already selected and with the ramp stowed. There is

@@ -22,6 +22,7 @@ import dte.masteriot.accessiblebus.core.net.ApiClient
 import dte.masteriot.accessiblebus.core.net.ApiSource
 import dte.masteriot.accessiblebus.core.net.SampleApi
 import dte.masteriot.accessiblebus.core.config.AppConfigRepository
+import dte.masteriot.accessiblebus.core.config.ConnectionAddress
 import dte.masteriot.accessiblebus.hmi.HmiLink
 import dte.masteriot.accessiblebus.hmi.ReceiptSender
 import dte.masteriot.accessiblebus.sensors.ContextEstimator
@@ -64,19 +65,16 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     }
 
     // The laboratory saved in Preferences, read once: a change there applies when the app restarts.
-    // An empty field falls back to the build default (the laptop hotspot, 192.168.137.1).
+    // A bare IP is enough (ConnectionAddress); an empty or unusable field falls back to the build
+    // default, so a wrong value saved in Preferences never stops the app from starting.
     private val connection by lazy {
         runBlocking { appConfigRepository.getConfig(appConfigRepository.activeProfile().first()) }
     }
-    private val apiUrl by lazy { connection.apiUrl.trim().ifBlank { BuildConfig.API_BASE_URL } }
-    // The broker field takes "host" or "host:port", with or without "tcp://".
+    private val savedApiUrl by lazy { ConnectionAddress.apiBaseUrl(connection.apiUrl) }
+    private val apiUrl by lazy { savedApiUrl ?: BuildConfig.API_BASE_URL }
+    // An empty broker field takes the host of the API field.
     private val mqttBroker by lazy {
-        val host = connection.mqttHost.trim().substringAfter("://")
-        when {
-            host.isBlank() -> BuildConfig.MQTT_BROKER
-            ':' in host -> "tcp://$host"
-            else -> "tcp://$host:${connection.mqttPort}"
-        }
+        ConnectionAddress.mqttBroker(connection.mqttHost, connection.mqttPort, savedApiUrl) ?: BuildConfig.MQTT_BROKER
     }
 
     override val apiSource: ApiSource by lazy {

@@ -37,6 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dte.masteriot.accessiblebus.R
 import dte.masteriot.accessiblebus.core.config.AppConfig
 import dte.masteriot.accessiblebus.core.config.AppConfigDefaults
+import dte.masteriot.accessiblebus.core.config.ConnectionAddress
 import dte.masteriot.accessiblebus.core.config.ConnectionProfile
 import dte.masteriot.accessiblebus.core.config.AppConfigRepository
 import dte.masteriot.accessiblebus.core.config.AppLanguage
@@ -120,6 +121,15 @@ fun PreferencesScreen(
         mutableStateOf(false)
     }
 
+    // A bare IP is enough; these flag what is not an address at all (ConnectionAddress).
+    var apiUrlError by remember {
+        mutableStateOf(false)
+    }
+
+    var mqttHostError by remember {
+        mutableStateOf(false)
+    }
+
     // Update connection fields when the environment changes.
     LaunchedEffect(config) {
         apiUrl = config.apiUrl
@@ -127,6 +137,8 @@ fun PreferencesScreen(
         mqttPort = config.mqttPort.toString()
 
         portError = false
+        apiUrlError = false
+        mqttHostError = false
     }
 
     // The connection is read when the app starts (AppContainer).
@@ -135,12 +147,17 @@ fun PreferencesScreen(
 
     val savePreferences: () -> Unit = {
         val port = mqttPort.toIntOrNull()
+        // Saved in full ("http://192.168.137.1:8000/"), so the user sees what the app will use.
+        val normalizedApiUrl = ConnectionAddress.apiBaseUrl(apiUrl)
+        apiUrlError = apiUrl.isNotBlank() && normalizedApiUrl == null
+        mqttHostError = mqttHost.isNotBlank() &&
+            ConnectionAddress.mqttBroker(mqttHost, port ?: ConnectionAddress.MQTT_PORT, null) == null
 
-        if (port != null && port in 1..65535) {
+        if (port != null && port in 1..65535 && !apiUrlError && !mqttHostError) {
             val updatedConfig = AppConfig(
                 profile = selectedProfile,
-                apiUrl = apiUrl,
-                mqttHost = mqttHost,
+                apiUrl = normalizedApiUrl ?: "",
+                mqttHost = mqttHost.trim(),
                 mqttPort = port,
                 token = config.token,
                 voiceMode = voiceMode,
@@ -268,9 +285,21 @@ fun PreferencesScreen(
             // API URL.
             ConnectionTextField(
                 value = apiUrl,
-                onValueChange = { apiUrl = it },
+                onValueChange = {
+                    apiUrl = it
+                    apiUrlError = false
+                },
                 label = stringResource(R.string.preferences_api_url),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Uri
+                ),
+                isError = apiUrlError,
+                supportingText = if (apiUrlError) {
+                    stringResource(R.string.preferences_invalid_address)
+                } else {
+                    stringResource(R.string.preferences_api_url_hint)
+                }
             )
 
             // Host and port.
@@ -280,9 +309,21 @@ fun PreferencesScreen(
             ) {
                 ConnectionTextField(
                     value = mqttHost,
-                    onValueChange = { mqttHost = it },
+                    onValueChange = {
+                        mqttHost = it
+                        mqttHostError = false
+                    },
                     label = stringResource(R.string.preferences_broker_host),
-                    modifier = Modifier.weight(1.5f)
+                    modifier = Modifier.weight(1.5f),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Uri
+                    ),
+                    isError = mqttHostError,
+                    supportingText = if (mqttHostError) {
+                        stringResource(R.string.preferences_invalid_address)
+                    } else {
+                        null
+                    }
                 )
 
                 ConnectionTextField(
